@@ -1,0 +1,12 @@
+{
+  "music": {
+    "lounge": "music/lounge.m4a"
+  },
+  "sfx": {
+    "mynt": "sfx/mynt.m4a",
+    "kassa": "sfx/kassa.m4a",
+    "kop": "sfx/kop.m4a",
+    "klick": "sfx/klick.m4a",
+    "fanfar": "sfx/fanfar.m4a"
+  }
+}
