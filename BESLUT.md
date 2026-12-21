@@ -30,3 +30,5 @@
 - Den svenska nyckelordsraden var 102 tecken. «resort» är borttaget, eftersom ordet redan står i namnet.
 - Likhetskoll 21 dec: Drömgården 28 % (stilkoden kit.js och figur.js, som stilen kräver), Heroes 5 %, Car Wash 4 %, Café 1 %.
   Allt är under 30 %.
+- 21 dec 17:48: 1.0 (1) inskickad till App Review, id 4ab76025-8d2e-496f-bbfd-dd8237bcc2d2, AFTER_APPROVAL, 7 köp i samma
+  inskick. Namnet behålls (hotellet står inte i NAMNVAL.md). TestFlight: IN_BETA_TESTING och Carl INSTALLED.
