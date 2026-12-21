@@ -12,3 +12,21 @@
 - Grafiken i Drömgården-stilen (Carls kommentar vid släppet): `kit.js` och `figur.js` kopierade från dromgarden-app
   oförändrade, typsnittet Pixelify Sans som där. 1 bildpunkt = 2×2 CSS-pixlar överallt. Bara iPhone (UIDeviceFamily 1).
 - Servern: `hotel.8bitcat.io` (ledig, inget svar 21 dec).
+
+## 21 dec – rekommenderade val på vägen till inskick
+- Poolen ligger inne i hotellet (poolhall på våning 4) i stället för ute på gården, som hamnade utanför skärmen.
+- Himlen och havet är platta färgband: den ditrade himlen bröt mot stilens regel om platta ytor utan brus.
+- Köpen följer betalplanen och G1–G7: Dricksburken $0.99 (förbrukas), Välkomstpaketet $1.99, Diamantpåsen $2.99 (förbrukas),
+  Lyxsviten $3.99, Guldnyckeln $5.99 (märkt «Populärast»), Femstjärnepaketet $11.99 (märkt «Bäst värde»),
+  Diamantkistan $19.99 (förbrukas). Inga slumplådor.
+- Repot `8bitcat/hotel-tycoon-pixel-resort` är publikt, eftersom GitHub Pages bär integritetssidan, supportsidan och
+  självuppdateringen.
+- Ljudkedjan väntar på 6,0 GB ledigt grafikminne i stället för 7,0 GB: skrivbordsprogrammen höll ~5,7 GB och ACE-Step
+  klarade sig med 6,0.
+- Ljudvalet: ht_valj.py hade effektlistan från förlagan kvar, så bara 5 av 13 effekter kom med. Listan är rättad och alla
+  13 är med. Receptionsklockan har tagning 3, eftersom den bästa tagningen enligt måtten (2) klippte efter AAC.
+- Skärmbilderna är bara 6,9" (1320×2868), 5 per språk. Apple skalar ner dem till 6,5". Femte stjärnan visas inte, eftersom
+  den rutan nämner hotell som kommer i en uppdatering. Välkommen-tillbaka-rutan visas i stället.
+- Den svenska nyckelordsraden var 102 tecken. «resort» är borttaget, eftersom ordet redan står i namnet.
+- Likhetskoll 21 dec: Drömgården 28 % (stilkoden kit.js och figur.js, som stilen kräver), Heroes 5 %, Car Wash 4 %, Café 1 %.
+  Allt är under 30 %.
