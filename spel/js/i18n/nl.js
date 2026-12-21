@@ -187,5 +187,7 @@ export default {
   "Today's VIP guest is waiting at the reception and wants a sea view.": "De VIP-gast van vandaag wacht bij de receptie en wil zeezicht.",
   "A gift from the hotel guide is waiting for you at {0}.": "Er wacht een cadeau van de hotelgids op je in {0}.",
   "The bus is full of new guests. Is there a free room?": "De bus zit vol nieuwe gasten. Is er nog een kamer?",
-  "The hotel guide is coming soon. One more star for {0}?": "De hotelgids komt bijna. Nog een ster voor {0}?"
+  "The hotel guide is coming soon. One more star for {0}?": "De hotelgids komt bijna. Nog een ster voor {0}?",
+  "Reset my friend code": "Mijn vriendcode resetten",
+  "Remove you from the server and get a new code?": "Je van de server verwijderen en een nieuwe code krijgen?"
 };

@@ -187,5 +187,7 @@ export default {
   "Today's VIP guest is waiting at the reception and wants a sea view.": "Dagens VIP-gjest venter i resepsjonen og vil ha havutsikt.",
   "A gift from the hotel guide is waiting for you at {0}.": "En gave fra hotellguiden venter på deg på {0}.",
   "The bus is full of new guests. Is there a free room?": "Bussen er full av nye gjester. Finnes det et ledig rom?",
-  "The hotel guide is coming soon. One more star for {0}?": "Hotellguiden kommer snart. En stjerne til for {0}?"
+  "The hotel guide is coming soon. One more star for {0}?": "Hotellguiden kommer snart. En stjerne til for {0}?",
+  "Reset my friend code": "Tilbakestill vennekoden",
+  "Remove you from the server and get a new code?": "Fjerne deg fra serveren og få en ny kode?"
 };

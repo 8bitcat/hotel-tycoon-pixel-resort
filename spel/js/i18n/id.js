@@ -187,5 +187,7 @@ export default {
   "Today's VIP guest is waiting at the reception and wants a sea view.": "Tamu VIP hari ini menunggu di resepsionis dan ingin pemandangan laut.",
   "A gift from the hotel guide is waiting for you at {0}.": "Hadiah dari panduan hotel menunggumu di {0}.",
   "The bus is full of new guests. Is there a free room?": "Busnya penuh tamu baru. Ada kamar kosong?",
-  "The hotel guide is coming soon. One more star for {0}?": "Panduan hotel segera datang. Satu bintang lagi untuk {0}?"
+  "The hotel guide is coming soon. One more star for {0}?": "Panduan hotel segera datang. Satu bintang lagi untuk {0}?",
+  "Reset my friend code": "Atur ulang kode teman",
+  "Remove you from the server and get a new code?": "Hapus dari server dan dapatkan kode baru?"
 };

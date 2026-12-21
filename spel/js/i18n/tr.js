@@ -187,5 +187,7 @@ export default {
   "Today's VIP guest is waiting at the reception and wants a sea view.": "Günün VIP konuğu resepsiyonda bekliyor ve deniz manzarası istiyor.",
   "A gift from the hotel guide is waiting for you at {0}.": "Otel rehberinden bir hediye seni {0} otelinde bekliyor.",
   "The bus is full of new guests. Is there a free room?": "Otobüs yeni konuklarla dolu. Boş oda var mı?",
-  "The hotel guide is coming soon. One more star for {0}?": "Otel rehberi yakında geliyor. {0} için bir yıldız daha?"
+  "The hotel guide is coming soon. One more star for {0}?": "Otel rehberi yakında geliyor. {0} için bir yıldız daha?",
+  "Reset my friend code": "Arkadaş kodumu sıfırla",
+  "Remove you from the server and get a new code?": "Sunucudan silinip yeni bir kod alınsın mı?"
 };

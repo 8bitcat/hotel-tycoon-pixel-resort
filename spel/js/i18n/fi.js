@@ -187,5 +187,7 @@ export default {
   "Today's VIP guest is waiting at the reception and wants a sea view.": "Päivän VIP-vieras odottaa vastaanotossa ja haluaa merinäköalan.",
   "A gift from the hotel guide is waiting for you at {0}.": "Hotellioppaan lahja odottaa sinua hotellissa {0}.",
   "The bus is full of new guests. Is there a free room?": "Bussi on täynnä uusia vieraita. Onko vapaata huonetta?",
-  "The hotel guide is coming soon. One more star for {0}?": "Hotelliopas tulee pian. Vielä yksi tähti hotellille {0}?"
+  "The hotel guide is coming soon. One more star for {0}?": "Hotelliopas tulee pian. Vielä yksi tähti hotellille {0}?",
+  "Reset my friend code": "Nollaa kaverikoodi",
+  "Remove you from the server and get a new code?": "Poistetaanko sinut palvelimelta ja annetaan uusi koodi?"
 };

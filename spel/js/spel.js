@@ -897,7 +897,10 @@ function mKompisar(){
     const r = await v.laggTill(kk); visaToast(r?.ok ? L(['Friend added!', 'Kompisen är tillagd!']) : L(['Could not add the code.', 'Koden gick inte att lägga till.']), 'kompis'); v.lista?.(); }, { farg: 'gron', id: 'vadd', size: 14 });
   knapp(R.x + jamn(R.w / 2 + 4), R.y + 70, jamn(R.w / 2 - 4), 44, L(['Invite', 'Bjud in']), () => PF.dela(), { farg: 'teal', id: 'vbjud', size: 14 });
   const l = v?.cachad?.()?.vanner || [];
-  MR.inre = { x: R.x, y: R.y + 126, w: R.w, h: R.h - 126 };
+  MR.inre = { x: R.x, y: R.y + 126, w: R.w, h: R.h - 126 - 50 };
+  knapp(R.x, R.y + R.h - 42, R.w, 38, L(['Reset my friend code', 'Nollställ min kompiskod']), async () => {
+    if(!window.confirm(L(['Remove you from the server and get a new code?', 'Ta bort dig från servern och få en ny kod?']))) return;
+    await v?.nollstall?.(); v?.reg?.({}); ljud('klick'); }, { farg: 'tra', id: 'vnoll', size: 13 });
   if(!l.length){ txtBryt(L(['No friends yet. Share your code and see how many stars your friends\' hotels get!', 'Inga kompisar än. Dela din kod och se hur många stjärnor kompisarnas hotell får!']), R.x + 4, R.y + 150, R.w - 8, { size: 13, farg: '#74482c' }); return; }
   lista(l.map(f => (x, y, w) => rad(x, y, w, f.inne ? 'glad' : 'kompis', f.namn || f.kod, L(['{0} stars', '{0} stjärnor'], f.rang || 1) + (f.inne ? ' · ' + L(['playing now', 'spelar nu']) : ''), null, null, { h: 52 })), 56);
 }

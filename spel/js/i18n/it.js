@@ -187,5 +187,7 @@ export default {
   "Today's VIP guest is waiting at the reception and wants a sea view.": "L'ospite VIP del giorno aspetta alla reception e vuole la vista mare.",
   "A gift from the hotel guide is waiting for you at {0}.": "Un regalo della guida degli hotel ti aspetta a {0}.",
   "The bus is full of new guests. Is there a free room?": "L'autobus è pieno di nuovi ospiti. C'è ancora una camera?",
-  "The hotel guide is coming soon. One more star for {0}?": "La guida degli hotel arriva presto. Un'altra stella per {0}?"
+  "The hotel guide is coming soon. One more star for {0}?": "La guida degli hotel arriva presto. Un'altra stella per {0}?",
+  "Reset my friend code": "Reimposta il mio codice",
+  "Remove you from the server and get a new code?": "Rimuoverti dal server e ricevere un nuovo codice?"
 };
