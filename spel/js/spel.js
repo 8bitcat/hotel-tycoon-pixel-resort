@@ -734,7 +734,9 @@ function rad(x, y, w, ikon, titel, text, knTxt, fn, o = {}){
   if(ikon) rit(G.ikon(ikon), x + 8, y + (h >> 1) - 16);
   const tx = x + (ikon ? 46 : 12), kbw = knTxt != null ? (o.kbw || 100) : 0;
   txt(titel, tx, text ? y + 16 : y + (h >> 1) + 5, { size: 15, bold: true, max: w - (tx - x) - kbw - 14 });
-  if(text){ const mx = w - (tx - x) - kbw - 14, ryms = Math.max(2, Math.floor((h - 24) / 13)); let sz = 12; while(sz > 11 && antalRader(text, mx, sz) > ryms) sz--; txtBryt(text, tx, y + 33, mx, { size: sz, farg: '#74482c', rad: 13 }); }
+  // sista raden ska sluta minst 8 px ovanför radens underkant; behövs en rad till packas raderna tätare (11 px)
+  if(text){ const mx = w - (tx - x) - kbw - 14, ryms = Math.max(1, Math.floor((h - 41) / 13) + 1); let sz = 12; while(sz > 11 && antalRader(text, mx, sz) > ryms) sz--;
+    const tat = antalRader(text, mx, sz) > ryms; txtBryt(text, tx, y + (tat ? 31 : 33), mx, { size: sz, farg: '#74482c', rad: tat ? 11 : 13 }); }
   if(knTxt != null) return knapp(x + w - kbw - 8, y + (h >> 1) - 20, kbw, 40, knTxt, fn, { farg: o.farg || 'gron', av: o.av, varfor: o.varfor, id: o.id || titel + knTxt, ikon: o.kIkon, size: 14 });
   return null;
 }
