@@ -1,11 +1,11 @@
-"""MUSEUM TYCOON: DINO BONES — efterbehandling, val och kodning till spelet. Ingen GPU.
+"""HOTEL TYCOON: PIXEL RESORT — efterbehandling, val och kodning till spelet. Ingen GPU.
 Kopia av dino-zoo-tycoon-1.1/tools/ljud/dz_valj.py.
 
-  venv-ace/Scripts/python mt_valj.py auto       trimma + mät alla varianter, välj bästa, koda sfx och musik,
+  venv-ace/Scripts/python ht_valj.py auto       trimma + mät alla varianter, välj bästa, koda sfx och musik,
                                                 manifest.json, README, kontroll
-  venv-ace/Scripts/python mt_valj.py koda vral=2 klick=1 ...   tvinga ett val (sedan manifest + kontroll)
-  venv-ace/Scripts/python mt_valj.py musik falt=1 museum=2
-  venv-ace/Scripts/python mt_valj.py kontroll   längd, nivå och klipp för de kodade filerna
+  venv-ace/Scripts/python ht_valj.py koda vral=2 klick=1 ...   tvinga ett val (sedan manifest + kontroll)
+  venv-ace/Scripts/python ht_valj.py musik lounge=1
+  venv-ace/Scripts/python ht_valj.py kontroll   längd, nivå och klipp för de kodade filerna
 Ingen lyssnar: valet görs på mått (tystnad, längd, klipp, sömmen i musiken).
 Effekterna jämnas till ungefär samma ljudstyrka (RMS i den hörbara delen), toppar högst -1,5 dBFS före AAC och
 högst -1 dBFS efter.
@@ -31,7 +31,7 @@ FFMPEG = shutil.which("ffmpeg") or (r"C:\Users\palss\AppData\Local\Microsoft\Win
                                      r".Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.1-full_build\bin\ffmpeg.exe")
 
 # musik: (slinga?, min s, max s)
-LATAR = {"falt": (True, 60.0, 90.0), "museum": (True, 60.0, 90.0)}
+LATAR = {"lounge": (True, 60.0, 90.0)}
 # sfx: (minsta önskade längd, längsta längd) i s
 LANGD = {"grav": (0.3, 0.8), "borste": (0.3, 0.9), "klonk": (0.1, 0.5), "krasch": (0.4, 1.0),
          "hacka": (0.1, 0.5), "spricka": (0.12, 0.6), "hitta": (0.5, 1.3), "trasig": (0.3, 0.9),
@@ -344,8 +344,8 @@ def kontroll():
 
 def readme():
     sys.path.insert(0, ROT)
-    from mt_promptar import LJUD
-    from gen_mt_musik import LATAR as MPROMPT
+    from ht_promptar import LJUD
+    from gen_ht_musik import LATAR as MPROMPT
     rad = ["# Ljud i Hotel Tycoon: Pixel Resort", "",
            "Effekterna och musiken är gjorda med vår lokala AI på grafikkortet: **Stable Audio Open 1.0** för effekterna "
            "och **ACE-Step v1 3.5B** för musiken. Inget är köpt, stock eller från molnet.", "",

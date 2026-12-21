@@ -1,8 +1,8 @@
-"""MUSEUM TYCOON: DINO BONES — musik med ACE-Step v1 3.5B (lokalt, Apache 2.0), instrumentalt, egna melodier.
-Kopia av dino-zoo-tycoon-1.1/tools/ljud/gen_dz_musik.py. Filerna hamnar i spel/audio/music/: falt (utgrävningen,
-slinga 60–90 s) och museum (museet, slinga 60–90 s). Två tagningar per låt; mt_valj.py väljer den bästa.
+"""HOTEL TYCOON: PIXEL RESORT — musik med ACE-Step v1 3.5B (lokalt, Apache 2.0), instrumentalt, egna melodier.
+Kopia av dino-zoo-tycoon-1.1/tools/ljud/gen_dz_musik.py. Filen hamnar i spel/audio/music/: lounge (hotellet,
+slinga 60–90 s). Två tagningar; ht_valj.py väljer den bästa.
 
-  set SANTA_LAS_I_SKRIPTET=1 & python santa_kor.py venv-ace/Scripts/python.exe <denna fil> <falt|museum> [--fro 3]
+  set SANTA_LAS_I_SKRIPTET=1 & python santa_kor.py venv-ace/Scripts/python.exe <denna fil> lounge [--fro 3]
   --torr     skriv bara ut vad som skulle genereras
 En process per låt (KO.md tips 6). Låset tas per låt (santa_las.las_med_vram) och modellen laddas först när låset är vårt.
 Inga kända melodier: prompten ber om en egen melodi i en allmän stil, inga titlar eller artister.
@@ -17,17 +17,13 @@ sys.path.insert(0, AI)
 
 ROT = os.path.dirname(os.path.abspath(__file__))
 UT = os.path.join(ROT, "ut", "musik")
-BAS = ("instrumental, original melody, no vocals, video game soundtrack for a cozy pixel art fossil digging and "
-       "dinosaur museum tycoon game, high quality")
+BAS = ("instrumental, original melody, no vocals, video game soundtrack for a cozy pixel art seaside hotel "
+       "tycoon game, high quality")
 LATAR = {
-    # fältet: utgrävningen på Klippkusten, Röda öknen och i Träsket
-    "falt": (f"{BAS}, calm adventurous excavation theme on a sunny seaside cliff, warm fingerpicked acoustic guitar "
-             "melody with bright wooden marimba, soft shaker and light hand percussion, gentle sea breeze, relaxed "
-             "curiosity and discovery, seamless loop, G major, 96 bpm", 110.0, (1, 2)),
-    # museet: pussla skelett, besökare som tittar
-    "museum": (f"{BAS}, warm wondrous museum hall theme, playful pizzicato strings, twinkling celesta melody, soft "
-               "nylon string guitar chords, gentle upright bass, cozy amazement looking up at giant dinosaur "
-               "skeletons, seamless loop, D major, 84 bpm", 110.0, (1, 2)),
+    # hotellet: lobbyn, gäster som checkar in, solnedgång vid havet
+    "lounge": (f"{BAS}, relaxed sunny beach lounge jazz, warm vibraphone melody with cheerful ukulele strumming, soft "
+               "brushed drums, gentle upright bass walking line, light bossa groove, cozy seaside hotel lobby at "
+               "golden hour, seamless loop, F major, 92 bpm", 110.0, (1, 2)),
 }
 
 
@@ -100,7 +96,7 @@ def main():
         if not fron:
             print("finns", nm, flush=True)
             continue
-        las_med_vram(f"museum tycoon dino bones musik {nm} (ACE-Step)", float(os.environ.get("SANTA_MUSIK_VRAM", "7.0")))
+        las_med_vram(f"hotel tycoon pixel resort musik {nm} (ACE-Step)", float(os.environ.get("SANTA_MUSIK_VRAM", "7.0")))
         pipe = None
         t0 = time.time()
         try:
