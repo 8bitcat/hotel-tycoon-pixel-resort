@@ -4,7 +4,7 @@
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
 //   node asc/asc-iap.mjs allt             skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
-//   node asc/asc-iap.mjs bild <fil> [del av produkt-id]   byt/lägg granskningsbild (JPEG 1242×2208)
+//   node asc/asc-iap.mjs bild <fil> [del av produkt-id]   byt/lägg granskningsbild (JPEG 1206×2622, APPLE-FEL)
 //   node asc/asc-iap.mjs not "<text>"     Review Notes på alla köp (ersätter)
 //   node asc/asc-iap.mjs versioner        köpens versioner och läge
 import fs from 'fs';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'app', 'store');
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850263794';   // Hotel Tycoon: Pixel Resort
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
-const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
+const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1206×2622 (tools/storebilder.cjs iap)
 const REVIEW = 'Open the game, tap "Shop" in the bottom bar. Tab "Offers": Five-Star Pack, Golden Key, Luxury Suite (and the Welcome Bag when it is offered). Tab "Diamonds": Tip Jar, Diamond Pouch, Diamond Chest. Each purchase is delivered at once (coins and diamonds at the top, theme rooms in each room\'s menu, bellhop Bo at the stairs). The non-consumables come back with "Restore purchases" (in the Shop and in the menu at the top right). Nothing has to be bought: coins come from guests.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
