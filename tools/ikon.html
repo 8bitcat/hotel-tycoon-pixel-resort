@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="vy"></canvas>
+<script src="../spel/js/kit.js"></script>
+<script type="module">
+// Appikonen (1024×1024) och startbilden (2732×2732) i spelets Pixel Heroes-stil, ritade i kod på en logisk bild om
+// 128×128 bildpunkter som förstoras 8 gånger utan utjämning. Motiv: en T. rex-skalle som grävs fram ur jordlagren,
+// penseln bredvid och glitter. tools/ikon.mjs sparar dem som RGB utan alfa.
+import { Form, ramp, brus } from '../spel/js/form.js';
+import { A, BONE, GOLD, WOOD, SOIL, CLAY, DEEP, NAT, GUL, glimt, fill, text } from '../spel/js/grafik.js';
+const r5 = (c, o) => ramp(c, 5, o), r6 = (c, o) => ramp(c, 6, o), HOL = r5(0x2e2224);
+const tone = (R, l) => R[Math.max(0, Math.min(R.length - 1, Math.floor((0.9 - l) / 1.5 * R.length)))];
+function motiv(){
+  const N = 128, cv = document.createElement('canvas'); cv.width = N; cv.height = N; const c = cv.getContext('2d');
+  const P = A.Pix(N, N);
+  const HIM = [0x5a86c4, 0x6c9ad0, 0x86b0dc, 0xa2c6e6, 0xc2dcee];
+  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
+    const v = Math.min(HIM.length - 1, (y / 42) * (HIM.length - 1)), i = Math.floor(v), fr = v - i;
+    P.px(x, y, fr > 0.6 && (x + y) % 2 === 0 ? HIM[Math.min(HIM.length - 1, i + 1)] : HIM[i]);
+  }
+  // jordlagren
+  const lag = [[40, SOIL, 0.3], [62, CLAY, 0.15], [92, DEEP, 0.05]];
+  for(const [y0, R, l] of lag) for(let x = 0; x < N; x++){ const t = Math.round(y0 + Math.sin(x * 0.09 + y0) * 2.5);
+    for(let y = t; y < N; y++){ const d = y - t; P.px(x, y, tone(R, (d < 2 ? l + 0.45 : l) + (A.hash(x, y, y0) - 0.5) * 0.35 + ((y + Math.floor(A.hash(x, 1, y0) * 3)) % 8 === 0 ? -0.3 : 0))); } }
+  // gropen runt skallen
+  for(let y = 46; y < 116; y++) for(let x = 10; x < 120; x++){ const e = Math.hypot((x - 64) / 54, (y - 80) / 32); if(e < 1){ const l = -0.15 - (1 - e) * 0.25 + (A.hash(x, y, 4) - 0.5) * 0.25; P.px(x, y, tone(DEEP, e > 0.92 ? 0.5 : l)); } }
+  c.drawImage(P.canvas(), 0, 0);
+  // skallen (samma form som fyndet i spelet, förstorad)
+  const F = Form(N, N), s = 2.35, X = x => 8 + (x - 154) * s, Y = y => 34 + (y - 16) * s;
+  F.part(); F.poly([[156, 30], [162, 23], [172, 21], [186, 24], [196, 29], [199, 33], [198, 42], [190, 44], [168, 45], [160, 47], [155, 40]].map(([x, y]) => [X(x), Y(y)]), BONE, { l: 0.62, bev: 0.3, f: brus(0.14, 4) });
+  F.ell(X(161), Y(34), 2 * s, 3.2 * s, HOL); F.ell(X(168.5), Y(29), 2.6 * s, 3.6 * s, HOL); F.poly([[174, 31], [184, 29], [188, 36], [181, 40], [174, 38]].map(([x, y]) => [X(x), Y(y)]), HOL, { l: -0.2, bev: 0 }); F.ell(X(195), Y(33), 1.4 * s, 1.2 * s, HOL);
+  F.addLine(X(158), Y(42), X(196), Y(40), -0.45); F.addLine(X(163), Y(24), X(190), Y(26), 0.3);
+  F.part({ shadow: false }); for(let x = 167; x < 197; x += 2.6){ const l = (Math.round(x) % 3) ? 2 : 3; F.cap(X(x), Y(44.5), X(x - 0.3), Y(44.5 + l), 0.9 * s * 0.6, 0.25 * s, BONE, { dl: 0.25 }); }
+  // käken under
+  F.part(); F.poly([[160, 49], [170, 48], [196, 47], [194, 52], [180, 56], [166, 56], [159, 53]].map(([x, y]) => [X(x), Y(y)]), BONE, { l: 0.5, bev: 0.3, f: brus(0.14, 6) });
+  // penseln
+  F.part(); F.cap(112, 120, 92, 96, 2.4, 2.6, WOOD); F.part(); F.cap(92, 96, 87, 90, 3.2, 3.2, GOLD); F.part(); F.ell(82, 84, 6, 4.6, r5(0xe8d8b0, { mid: 1 }), { rot: -0.85 });
+  c.drawImage(F.bake().canvas(), 0, 0);
+  // damm och glitter
+  for(const [x, y, st] of [[30, 30, 4], [104, 52, 3], [72, 22, 2], [20, 92, 2], [78, 78, 3]]) glimt(c, x, y, st);
+  c.fillStyle = 'rgba(255,240,208,0.55)'; for(let i = 0; i < 26; i++){ const a = A.hash(i, 1, 9) * Math.PI, r = 6 + A.hash(i, 2, 9) * 14; c.fillRect(Math.round(80 - Math.cos(a) * r), Math.round(84 - Math.sin(a) * r * 0.6), 1, 1); }
+  return cv;
+}
+function ikon(){ const m = motiv(), cv = document.createElement('canvas'); cv.width = cv.height = 1024; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(m, 0, 0, 1024, 1024); return cv; }
+function splash(){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 2732; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+  c.fillStyle = '#1c2240'; c.fillRect(0, 0, 2732, 2732);
+  const m = motiv(); c.drawImage(m, 1366 - 384, 1366 - 520, 768, 768);
+  const t = document.createElement('canvas'); t.width = 200; t.height = 30; const tc = t.getContext('2d');
+  text(tc, 'Hotel Tycoon: Pixel Resort', 100, 4, { align: 'c', color: '#f6d050', outline: '#1c2240' });
+  c.drawImage(t, 1366 - 600, 1366 + 300, 1200, 180);
+  return cv;
+}
+const vy = document.getElementById('vy'); const i = ikon(); vy.width = 512; vy.height = 512; vy.getContext('2d').drawImage(i, 0, 0, 512, 512);
+window.__ut = { ikon: () => ikon().toDataURL('image/png'), splash: () => splash().toDataURL('image/png') };
+</script>
