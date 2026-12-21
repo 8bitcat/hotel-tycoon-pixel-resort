@@ -46,7 +46,7 @@ Finns på 15 språk.
 
 **Keywords** (max 100)
 ```
-hotell,resort,idle,manager,gäster,rum,semester,simulator,mysig,företag,pensionat,strand,personal,bygga
+hotell,idle,manager,gäster,rum,semester,simulator,mysig,företag,pensionat,strand,personal,bygga
 ```
 
 **Support URL**
