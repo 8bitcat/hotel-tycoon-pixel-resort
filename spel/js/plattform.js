@@ -2,9 +2,9 @@
 // delning, statistiken och självuppdateringen. På webben gör det mesta ingenting (köpen svarar 'web').
 //   ?testkop=1   låtsas köpa (proven)      ?testnotis=1   låtsas att notiser finns (proven)
 import { L, LANG } from './i18n.js';
-import { known } from './font.js';
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { vanner } from './vanner.js';
+export { vanner };
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
 const native = () => { try { return !!window.Capacitor?.isNativePlatform?.(); } catch { return false; } };
@@ -20,12 +20,13 @@ export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.hoteltycoonpixelresort.<nyckel>).
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
 export const PRODUKTER = {
-  faltvaska: { usd: '$0.99', kr: 12, namn: ['Field Bag', 'Fältväska'], text: ['Steel pick, 30 shovels and 1,000 coins. Only once!', 'Stålhacka, 30 spadar och 1 000 mynt. Bara en gång!'], marke: ['Starter', 'Start'] },
-  spadkorg: { usd: '$2.99', kr: 29, namn: ['Shovel Crate', 'Spadkorg'], text: ['60 shovels right away.', '60 spadar direkt.'] },
-  dubbla: { usd: '$4.99', kr: 49, once: true, namn: ['Double Shovels', 'Dubbla spadar'], text: ['Room for 80 shovels, and they refill twice as fast. Forever.', 'Plats för 80 spadar, och de fylls på dubbelt så fort. För alltid.'] },
-  myntkista: { usd: '$7.99', kr: 79, namn: ['Coin Chest', 'Myntkista'], text: ['6,000 coins for tools and museum upgrades.', '6 000 mynt till verktyg och museets utbyggnad.'] },
-  expedition: { usd: '$11.99', kr: 119, namn: ['Expedition Chest', 'Expeditionskista'], text: ['Gold brush, 200 shovels and 10,000 coins.', 'Guldpensel, 200 spadar och 10 000 mynt.'], marke: ['Best value', 'Bäst värde'] },
-  bonevale: { usd: '$24.99', kr: 249, once: true, namn: ['All of Bonevale', 'Hela Bonevale'], text: ['Double shovels, a pick that never breaks, the gold brush and 20,000 coins.', 'Dubbla spadar, en hacka som aldrig går sönder, guldpenseln och 20 000 mynt.'], marke: ['Everything', 'Allt'] },
+  femstjarne: { usd: '$11.99', kr: 119, once: true, namn: ['Five-Star Pack', 'Femstjärnepaketet'], text: ['Everything: the Golden Key, 1,000 diamonds, theme rooms and Vera, who upgrades rooms.', 'Allt: Guldnyckeln, 1 000 diamanter, temarummen och Vera som uppgraderar rummen.'], marke: ['Best value', 'Bäst värde'] },
+  guldnyckel: { usd: '$5.99', kr: 59, once: true, namn: ['Golden Key', 'Guldnyckeln'], text: ['Double income forever. The till holds 24 hours instead of 8.', 'Dubbla intäkter för alltid. Kassan rymmer 24 timmar i stället för 8.'], marke: ['Most popular', 'Populärast'] },
+  valkomst: { usd: '$1.99', kr: 19, once: true, namn: ['Welcome Bag', 'Välkomstväskan'], text: ['5,000 coins, 50 diamonds and Bo the bellhop, who checks guests in.', '5 000 mynt, 50 diamanter och piccolon Bo som checkar in gäster.'], marke: ['Starter', 'Start'] },
+  lyxsvit: { usd: '$3.99', kr: 39, once: true, namn: ['Luxury Suite', 'Lyxsviten'], text: ['Two theme rooms: Beach Villa and Retro Disco. Looks only.', 'Två temarum: Strandvilla och Retrodisco. Bara utseende.'] },
+  diamantpase: { usd: '$2.99', kr: 29, namn: ['Diamond Pouch', 'Diamantpåse'], text: ['150 diamonds to finish buildings right away.', '150 diamanter för att bygga klart direkt.'] },
+  dricks: { usd: '$0.99', kr: 10, namn: ['Tip Jar', 'Dricksburken'], text: ['2,000 coins and 20 diamonds.', '2 000 mynt och 20 diamanter.'] },
+  diamantkista: { usd: '$19.99', kr: 199, namn: ['Diamond Chest', 'Diamantkistan'], text: ['2,500 diamonds for buildings, turbo and coins.', '2 500 diamanter till byggen, turbo och mynt.'], marke: ['Biggest', 'Störst'] },
 };
 const PFX = BUNDLE + '.';
 const TESTKOP = Q.has('testkop');
@@ -84,7 +85,7 @@ export function startaButik(nar){
   try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop'); nar?.(k); } }); } catch { /* ok */ }
   np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp' })
     .then((r) => { for(const pr of r?.products || []){ const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length);
-      if(PRODUKTER[k] && pr.priceString){ const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); priser[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : PRODUKTER[k].usd); } } nar?.(null); })
+      if(PRODUKTER[k] && pr.priceString){ priser[k] = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); } } nar?.(null); })
     .catch(() => {});
   setTimeout(() => { aterstall(true).then((n) => { if(n > 0) nar?.(null); }).catch(() => {}); }, 3000);
 }
@@ -114,6 +115,7 @@ const RESERV = [
   { id: '6839119728', sv: 'Mobilfabriken: Tycoon', en: 'Smartphone Empire: Tycoon' },
   { id: '6840295031', sv: 'Imperium: Lagar & Nationer', en: 'Imperium: Laws & Nations' },
   { id: '6848601191', sv: 'Dawnkeep Heroes', en: 'Dawnkeep Heroes' },
+  { id: '6849155141', sv: 'Museum Tycoon: Dino Bones', en: 'Museum Tycoon: Dino Bones' },
 ].filter(g => g.id !== APP_STORE_ID);
 const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=${STATS_APP}-flerspel&mt=8`;
 let fler = null, hamtar = false;
@@ -133,13 +135,13 @@ export function flerIkon(a, px = 22){
 }
 export function oppnaSpel(a){ try { st8()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* ok */ } oppna(a.url || storeUrl(a.id)); }
 export function dela(){
-  const text = L(['Dig up dinosaur bones and build your own museum with me in Hotel Tycoon: Pixel Resort!', 'Gräv fram dinosauriefossil och bygg ett eget museum med mig i Hotel Tycoon: Pixel Resort!']);
+  const text = L(['Turn a worn seaside inn into a five-star pixel hotel with me in Hotel Tycoon: Pixel Resort!', 'Bygg ut ett slitet strandpensionat till ett femstjärnigt pixelhotell med mig i Hotel Tycoon: Pixel Resort!']);
   if(window.flerspel8) return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Hotel Tycoon: Pixel Resort', text });
   return Promise.resolve('avbruten');
 }
 
 // ---------- notiser ----------
-// Lokala, schemalagda när appen går i bakgrunden: spadarna är fulla, kassan är full, dagens gåva, och en påminnelse
+// Lokala, schemalagda när appen går i bakgrunden: kassan är full, dagens VIP-gäst, gåvan, och en påminnelse
 // efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, inget efter 14 dagar. Push-koden skickas till vår server.
 const NK = 'pixelresort.notis';
 const TESTN = Q.has('testnotis');
@@ -147,20 +149,20 @@ const LN = () => plug('LocalNotifications') || (TESTN ? { checkPermissions: asyn
 const PN = () => plug('PushNotifications');
 const N = (() => { try { return { fragad: false, token: '', timme: 18, ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch { return { fragad: false, token: '', timme: 18 }; } })();
 const sparaN = () => { try { localStorage.setItem(NK, JSON.stringify(N)); } catch { /* ok */ } };
-const IDS = { spadar: 501, kassa: 502, gava: 503, tre: 504, sju: 505 };
+const IDS = { kassa: 601, vip: 602, gava: 603, tre: 604, sju: 605 };
 const tillat = (ms) => { const d = new Date(ms); if(d.getHours() >= 21){ d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if(d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); };
 const kl = (dagar, t, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(t, m, 0, 0); return d.getTime(); };
 let lage = () => ({});
-// lage() → { spadarFulla: ms|null, kassaFull: ms|null, platsNamn, saknas: { djur, antal }|null }
+// lage() → { kassaFull: ms|null, hotell, vip: bool }
 export function notisPlan(t = Date.now()){
   const s = lage(), ut = [], tim = Math.min(20, Math.max(9, N.timme | 0));
-  if(s.spadarFulla && s.spadarFulla > t + 20 * 60e3) ut.push({ id: IDS.spadar, prio: 0, t: s.spadarFulla, body: L(['Your shovels are full. {0} is waiting for you!', 'Spadarna är fulla. {0} väntar på dig!'], s.platsNamn) });
-  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 1, t: s.kassaFull, body: L(['The museum till is full of coins from your visitors.', 'Museets kassa är full av mynt från besökarna.']) });
-  ut.push({ id: IDS.gava, prio: 1, t: kl(1, tim, 5), body: s.saknas ? L(['Your {0} is missing only {1} bones. Ruth thinks they are close!', 'Din {0} saknar bara {1} ben. Ruth tror att de ligger nära!'], s.saknas.djur, s.saknas.antal) : L(['A new find of the day is waiting in the museum.', 'Dagens fynd väntar i museet.']) });
+  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till at {0} is full. Your guests have paid while you were away!', 'Kassan på {0} är full. Gästerna har betalat medan du var borta!'], s.hotell) });
+  ut.push({ id: IDS.vip, prio: 1, t: kl(1, tim, 5), body: L(["Today's VIP guest is waiting at the reception and wants a sea view.", 'Dagens VIP-gäst står i receptionen och vill ha havsutsikt.']) });
+  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['A gift from the hotel guide is waiting for you at {0}.', 'En gåva från hotellguiden väntar på dig på {0}.'], s.hotell) });
   const server = !!(N.token && !N.av);
-  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['The visitors are asking about new dinosaurs. Time for a dig?', 'Besökarna frågar efter nya dinosaurier. Dags för en utgrävning?']) });
-  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['Ruth found a map of a new dig site. Come and have a look!', 'Ruth har hittat en karta till en ny grävplats. Kom och titta!']) });
-  for(const n of ut){ n.t = tillat(n.t); n.title = 'Museum Tycoon'; }
+  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['The bus is full of new guests. Is there a free room?', 'Bussen är full av nya gäster. Finns det ett ledigt rum?']) });
+  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['The hotel guide is coming soon. One more star for {0}?', 'Hotellguiden kommer snart. En stjärna till åt {0}?'], s.hotell) });
+  for(const n of ut){ n.t = tillat(n.t); n.title = 'Hotel Tycoon'; }
   const perDag = new Map(), beh = [];
   for(const n of ut.sort((a, b) => a.prio - b.prio)){ const d = new Date(n.t).toDateString(), c = perDag.get(d) || 0; if(c < 2){ perDag.set(d, c + 1); beh.push(n); } }
   return beh.filter(n => n.t > t && n.t < t + 14 * DAG).sort((a, b) => a.t - b.t);
@@ -174,7 +176,7 @@ async function schemalagg(){
 }
 let serverInfo = () => ({});
 // «jag är här» till hotel.8bitcat.io: språk, pushkod (null = notiser av), stjärnor och svit. Servern skickar
-// kom tillbaka-push efter 3/7/14 dagar och «din kompis gräver nu» till kompisarna. Kastar aldrig.
+// kom tillbaka-push efter 3/7/14 dagar och «din kompis har gäster nu» till kompisarna. Kastar aldrig.
 let senastDag = '';
 export function tillServern(){
   try {

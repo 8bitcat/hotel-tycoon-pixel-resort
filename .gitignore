@@ -4,3 +4,5 @@ dist/
 build/
 *.ipa
 .secrets/
+tools/foto/
+spel/bilder/

@@ -1,81 +1,85 @@
-// Spelar igenom spelet som en ny spelare i iPhone-storlek och tar bilder av alla skärmar: node spel/testa.cjs [--lang de]
-// Bilderna hamnar i spel/bilder/ (git ignorerar dem). Skriver ut läget efter varje steg och alla fel i konsolen.
+// Spelar igenom Hotel Tycoon som en ny spelare i iPhone-storlek (390×844, notch) och tar bilder av alla skärmar.
+// node spel/testa.cjs [--lang de] [--snabb]   → bilderna hamnar i spel/bilder/ (git ignorerar dem).
+// Guiden spelas genom att trycka på de riktiga tryckytorna (window.SPEL.kn()), inte på fasta koordinater.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = __dirname, UT = path.join(ROT, 'bilder');
-const LANG = (process.argv.find((a, i) => process.argv[i - 1] === '--lang')) || 'sv';
-const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4' };
+const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
+const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb');
+const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
 setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 300000);
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port; fs.mkdirSync(UT, { recursive: true });
   for(const f of fs.readdirSync(UT)) if(f.startsWith(LANG + '-')) fs.unlinkSync(path.join(UT, f));
-  const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 }), fel = [];
-  p.on('pageerror', e => fel.push(String(e))); p.on('console', m => { if(m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fel.push(m.text()); });
-  await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1`);
+  const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 3 }), fel = [];
+  p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME/.test(m.text())) fel.push(m.text()); });
+  await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`);
   await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
-  const box = await p.locator('#spel').boundingBox();
-  const tap = async (x, y, vant = 120) => { await p.mouse.click(box.x + x * box.width / 234, box.y + y * box.height / 506); await p.waitForTimeout(vant); };
-  let n = 0; const bild = async (namn) => { n++; await p.locator('#spel').screenshot({ path: path.join(UT, LANG + '-' + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
-  const cell = (k, r) => [9 + k * 24 + 12, 186 + r * 24 + 12];
-  const verktyg = i => [4 + i * 57 + 27, 451];
-  const nav = (i, n) => { const w = Math.floor(226 / n); return [4 + i * w + w / 2, 484]; };
-  const S = () => p.evaluate(() => { const s = window.SPEL.S(), T = window.SPEL.T; return { steg: s.guide.steg, klar: s.guide.klar, mynt: s.mynt, spadar: s.spadar, vaska: s.vaska.length, nya: s.nya.length,
-    ben: Object.fromEntries(Object.entries(s.museum.delar).map(([k, v]) => [k, Object.keys(v).length])), kassa: Math.floor(s.museum.kassa), hacka: s.hacka.hall, vy: s.vy, plats: s.platsId, modal: T.modal }; });
-  await p.waitForTimeout(600); await bild('start');
-  await tap(...cell(5, 5)); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
-  await tap(...verktyg(2)); await bild('guide-2');
-  for(const k of [2, 3, 4]) await tap(...cell(k, 2)); await p.waitForTimeout(400); await bild('guide-3');
-  await tap(...verktyg(1)); await bild('guide-4');
-  for(const k of [2, 3, 4]) for(let i = 0; i < 2; i++) await tap(...cell(k, 2)); await p.waitForTimeout(500); await bild('kaken-framme');
-  await tap(...cell(3, 2)); await p.waitForTimeout(700);
-  console.log('efter käken:', await S());
-  const fynd = [[1, 4], [2, 4], [5, 4], [6, 4], [7, 4], [4, 6], [5, 6]];
-  await tap(...verktyg(2)); for(const c of fynd) await tap(...cell(...c));
-  await tap(...verktyg(1)); for(const c of fynd) for(let i = 0; i < 2; i++) await tap(...cell(...c));
-  await p.waitForTimeout(400); await bild('tre-ben-framme');
-  await tap(...verktyg(2)); await tap(...cell(5, 1), 200); await bild('klonk');
-  await tap(...verktyg(0)); await tap(...cell(5, 1), 200);
-  for(const c of [[1, 4], [5, 4], [4, 6]]) await tap(...cell(...c), 300);
-  await p.waitForTimeout(500); console.log('i fält:', await S()); await bild('guide-5-hem');
-  await tap(...nav(0, 3)); await p.waitForTimeout(600); await bild('museum-guide-6');
-  await tap(60, 451); await p.waitForTimeout(5200); await bild('pusslat');
-  console.log('i museet:', await S());
-  // fyll kassan och töm den
-  await p.evaluate(() => { window.SPEL.S().museum.kassa = 60; window.SPEL.T.tips = null; }); await p.waitForTimeout(300);
-  let s = await S(); if(s.modal) { console.log('ruta i museet:', s.modal); await bild('ruta-' + s.modal); await p.evaluate(() => { window.SPEL.T.modal = null; }); }
-  await tap(205, 366, 400); await bild('kassan-tommd'); console.log('efter kassan:', await S());
-  // bygg ut
-  await tap(...nav(2, 4), 300); await bild('bygg-ut'); await tap(189, 112 + 28, 300); await bild('bygg-kopt'); await tap(205, 88, 200);
-  // butiken: verktyg och skatter
-  await tap(...nav(3, 4), 300); await bild('butik-verktyg'); await tap(170, 85, 200); await bild('butik-skatter');
-  await tap(192, 114 + 21, 400); console.log('efter testköp spadkorg:', await S()); await p.evaluate(() => { window.SPEL.T.modal = null; });
-  // kartan
-  await tap(...nav(1, 4), 300); await bild('karta');
+  let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, LANG + '-' + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
+  const kn = () => p.evaluate(() => window.SPEL.kn());
+  const tryck = async (re, vant = 250) => {
+    const k = (await kn()).find(k => re.test(k.id || ''));
+    if(!k){ fel.push(`hittar ingen tryckyta ${re} (finns: ${(await kn()).map(k => k.id).join(', ')})`); return false; }
+    await p.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await p.waitForTimeout(vant); return true;
+  };
+  const S = () => p.evaluate(() => { const s = window.SPEL.S(), T = window.SPEL.T; return { steg: s.guide.steg, klar: s.guide.klar, mynt: Math.floor(s.mynt), dia: s.dia, stj: s.stj, rum: Object.keys(s.rum).length, ko: T.ko.length, modal: T.modal }; });
+  const vanta = async (fn, text, ms = 40000) => { try { await p.waitForFunction(fn, null, { timeout: ms, polling: 200 }); } catch { fel.push('väntade förgäves: ' + text + ' ' + JSON.stringify(await S())); } };
+
+  // ---- guiden som ny spelare ----
+  await p.waitForTimeout(800); await bild('guide-0-valkommen');
+  await p.mouse.click(195, 420); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
+  await tryck(/^gnasta$/);
+  await vanta(() => window.SPEL.kn().some(k => k.id && k.id !== 'ghoppa'), 'gästen vid disken');
+  await bild('guide-1-receptionen');
+  { const k = (await kn()).find(k => k.id !== 'ghoppa'); console.log('steg 1 pekar på', k && k.id); await tryck(new RegExp('^' + k.id + '$')); }
+  await bild('guide-2-vanta');
+  await vanta(() => window.SPEL.S().guide.steg === 3 && window.SPEL.kn().some(k => /^rum/.test(k.id || '')), 'stökigt rum', 60000);
+  await bild('guide-3-stada');
+  await tryck(/^rum/);
+  await vanta(() => window.SPEL.S().guide.steg === 4, 'steg 4');
+  await bild('guide-4-bygg');
+  await tryck(/^navbygg$/, 500);
+  await bild('guide-5-kop-rum');
+  await tryck(/^kopnytt$/, 600);
+  await bild('guide-6-malet');
+  await tryck(/^gnasta$/, 2200);
+  console.log('efter guiden:', await S());
+  await bild('notisfragan');
+  if((await S()).modal === 'notis') await tryck(/ja|tillat|notisja/i, 500);
   await p.evaluate(() => { window.SPEL.T.modal = null; });
-  // menyn och fler spel
-  await tap(220, 46, 300); await bild('meny'); await tap(117, 90 + 5 * 28 + 10, 400); await bild('fler-spel'); await p.evaluate(() => { window.SPEL.T.modal = null; });
-  // T-rex hel → Röda öknen öppnas
-  await p.evaluate(() => { const s = window.SPEL.S(); for(const d of ['skalle', 'armar', 'backen', 'svans']) s.nya.push({ typ: 'ben', djur: 'trex', del: d, sprickor: 0 }); s.vy = 'museum'; window.SPEL.T.modal = null; });
-  await tap(60, 451); await p.waitForTimeout(4500); await bild('trex-hel'); s = await S(); console.log('trex hel:', s);
-  await tap(117, 256, 400); await p.waitForTimeout(400); s = await S(); await bild('ny-plats-' + s.modal);
-  await tap(162, 258, 800); await bild('roda-oknen'); console.log('öknen:', await S());
-  await p.evaluate(() => { const s = window.SPEL.S(); s.museum.sal = 'trike'; for(const d of ['skalle', 'horn', 'krage', 'hals', 'revben', 'framben', 'bakben', 'svans']) s.museum.delar.trike[d] = { sprickor: 0 }; s.museum.hela.trike = true; s.vy = 'museum'; });
-  await p.waitForTimeout(500); await bild('trike-hel');
-  await p.evaluate(() => { const s = window.SPEL.S(); s.museum.sal = 'stego'; for(const d of ['skalle', 'plattor', 'hals', 'revben', 'framben', 'bakben', 'svans', 'taggar']) s.museum.delar.stego[d] = { sprickor: 0 }; s.museum.hela.stego = true; window.SPEL.T.modal = null; window.SPEL.T.nyPlats = null; });
-  await p.waitForTimeout(500); await bild('stego-hel');
-  await p.evaluate(() => { const s = window.SPEL.S(); s.museum.delar.stego = { skalle: {}, hals: {} }; s.museum.hela.stego = false; });
-  await p.waitForTimeout(300); await bild('stego-halv');
-  await p.evaluate(() => { const s = window.SPEL.S(); s.platsId = 'trask'; s.gravning.trask = null; window.SPEL.T.modal = null; window.SPEL.T.nyPlats = null; });
-  await p.evaluate(() => { const s = window.SPEL.S(); s.oppnade.trask = true; });
-  await tap(...nav(1, 4), 300); await bild('karta-alla'); await tap(173, 96 + 2 * 52 + 14, 800); await bild('trasket'); console.log('träsket:', await S());
-  // slut på spadar
-  await p.evaluate(() => { window.SPEL.S().spadar = 0; window.SPEL.S().verktyg = 'spade'; window.SPEL.T.modal = null; }); await tap(...cell(0, 0), 400); await bild('slut-pa-spadar');
-  // dagens fynd och erbjudandet
-  await p.evaluate(() => { const s = window.SPEL.S(), T = window.SPEL.T; T.modal = 'gava'; T.dagGava = { dag: 3, spadar: 25, mynt: 60 }; s.dag.svit = 3; }); await p.waitForTimeout(200); await bild('dagens-fynd');
-  await p.evaluate(() => { window.SPEL.T.modal = 'erbj'; }); await p.waitForTimeout(200); await bild('startpaket');
-  await p.evaluate(() => { window.SPEL.T.modal = 'notis'; }); await p.waitForTimeout(200); await bild('notisfragan');
-  console.log('fel i konsolen:', fel.length ? fel : 'inga');
+
+  // ---- vanligt spel en stund ----
+  await p.waitForTimeout(8000); await bild('spel-efter-guiden');
+  for(const [mod, namn] of [['navbygg', 'bygg'], ['navpersonal', 'personal'], ['navbutik', 'butik']]){
+    await tryck(new RegExp('^' + mod + '$'), 500); await bild('meny-' + namn);
+    if(namn === 'butik'){ await tryck(/flikdia|dia$/i, 400); await bild('meny-butik-diamanter'); }
+    await p.evaluate(() => { window.SPEL.T.modal = null; }); await p.waitForTimeout(200);
+  }
+  for(const m of ['meny', 'sprak', 'fler', 'kompisar', 'gava', 'guiden']){
+    await p.evaluate((m) => { window.SPEL.T.modal = m; window.SPEL.T.mscroll = 0; }, m); await bild('ruta-' + m);
+  }
+  await p.evaluate(() => { window.SPEL.T.modal = 'valkommen'; window.SPEL.T.mdata = { borta: 36000, fick: 4200, miste: 1300, tak: 28800 }; }); await bild('ruta-valkommen');
+  await p.evaluate(() => { const s = window.SPEL.S(); window.SPEL.T.modal = 'rum'; window.SPEL.T.mdata = { id: '101' }; }); await bild('ruta-rum101');
+  await p.evaluate(() => { window.SPEL.T.modal = 'kopRum'; window.SPEL.T.mdata = { id: '202' }; }); await bild('ruta-kopRum');
+  await p.evaluate(() => { window.SPEL.T.modal = 'anl'; window.SPEL.T.mdata = { id: 'restaurang' }; }); await bild('ruta-anl');
+  await p.evaluate(() => { window.SPEL.T.modal = null; });
+
+  // ---- en spelare som kommit långt: fyra stjärnor, nästan alla rum, restaurang och pool ----
+  await p.evaluate(() => {
+    const s = window.SPEL.S(); s.stj = 4; s.mynt = 52000; s.dia = 140;
+    for(const id of ['101','102','201','202','203','301','302','401','402']) s.rum[id] = { niva: 1 + (parseInt(id) % 4) };
+    s.anl.restaurang = { klar: true }; s.anl.pool = { klar: true }; s.pers.rec = 3; s.pers.stad = 2; s.pers.kock = 1;
+    window.SPEL.spara(); window.SPEL.T.modal = null;
+  });
+  await p.waitForTimeout(6000); await bild('langt-kommen');
+  await p.mouse.move(195, 400); await p.mouse.down(); await p.mouse.move(195, 700, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
+  await bild('langt-kommen-uppe');
+  await p.evaluate(() => { window.SPEL.nyStjarna(); }); await p.waitForTimeout(600); await bild('ny-stjarna');
+  await p.evaluate(() => { window.SPEL.T.modal = null; }); await p.waitForTimeout(3000); await bild('fem-stjarnor');
+
+  console.log('slut:', await S());
+  console.log(fel.length ? 'FEL:\n' + fel.join('\n') : 'inga fel');
   await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
 });

@@ -28,9 +28,9 @@ export function ljudStart(){
   fetch('audio/manifest.json').then(r => (r.ok || r.status === 0) ? r.json() : null).then(m => { MAN = m || {};
     for(const n of Object.keys(MAN.sfx || {})) buffert('sfx', n); if(onskad) musik(onskad, true); }).catch(() => { MAN = {}; });
 }
-const SYNT = { grav: [180, 90, 0.08, 'triangle'], borste: [900, 700, 0.05, 'sine'], klonk: [140, 120, 0.12, 'square'], krasch: [260, 60, 0.18, 'sawtooth'], hacka: [220, 160, 0.08, 'square'],
-  mynt: [1200, 1800, 0.08, 'square'], kassa: [900, 1500, 0.12, 'square'], hitta: [660, 1320, 0.22, 'triangle'], spricka: [500, 120, 0.15, 'sawtooth'], kop: [880, 1320, 0.12, 'triangle'],
-  klick: [600, 600, 0.03, 'square'], pussla: [400, 800, 0.1, 'triangle'], vral: [120, 60, 0.6, 'sawtooth'], trasig: [300, 80, 0.25, 'sawtooth'], oh: [500, 700, 0.2, 'sine'], fanfar: [660, 1320, 0.4, 'triangle'] };
+const SYNT = { pling: [1568, 1568, 0.35, 'triangle'], mynt: [1200, 1800, 0.08, 'square'], kassa: [900, 1500, 0.14, 'square'], stad: [700, 300, 0.12, 'sine'],
+  kop: [880, 1320, 0.12, 'triangle'], klick: [600, 600, 0.03, 'square'], fanfar: [660, 1320, 0.5, 'triangle'], buss: [110, 90, 0.35, 'sawtooth'], oj: [400, 200, 0.2, 'sine'],
+  bygg: [220, 160, 0.08, 'square'], gava: [660, 1320, 0.25, 'triangle'], hjarta: [880, 1100, 0.12, 'sine'], dorr: [300, 260, 0.08, 'triangle'] };
 let sistLjud = {};
 export function ljud(namn){
   if(!AC || !INST.effekter) return;
@@ -42,7 +42,7 @@ export function ljud(namn){
   o.type = S[3]; o.frequency.setValueAtTime(S[0], nu); o.frequency.exponentialRampToValueAtTime(S[1], nu + S[2]);
   g.gain.setValueAtTime(0.06, nu); g.gain.exponentialRampToValueAtTime(0.001, nu + S[2]); o.start(nu); o.stop(nu + S[2] + 0.02);
 }
-// byter musikslinga mjukt (falt | museum)
+// byter musikslinga mjukt (lounge)
 export function musik(namn, tvinga = false){
   if(onskad === namn && !tvinga && spelar) return; onskad = namn;
   if(!AC) return; const b = buffert('music', namn); if(!b) return;
