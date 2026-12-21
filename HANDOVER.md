@@ -25,3 +25,14 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
 byggkön (`jobb.mjs ny --ko bygg` och sedan `kor`). Från Git Bash krävs `MSYS_NO_PATHCONV=1`, annars skrivs /mnt/d om.
 
 Läget och de rekommenderade valen står i `BESLUT.md`.
+
+## Läget 21 dec och nästa steg
+- 1.0 (1) är inskickad (4ab76025-8d2e-496f-bbfd-dd8237bcc2d2, AFTER_APPROVAL), med 7 köp i samma inskick. Tornet väcker
+  appens session när Apple svarar. Ingen egen vänteloop.
+- **Vid avslag:** läs Apples skäl (`node asc/asc-app.mjs inskick`) och rätta. Läs först `D:\GamesProjects\APPLE-FEL.md`.
+  Bygg sedan nytt (`bygg.sh hotel 1.0`, byggnumret räknas upp själv), kör `asc-app.mjs bygge`, och därefter `skicka`
+  (som markerar raden åtgärdad).
+- **Vid godkännande:** appen går ut av sig själv. Kontrollera att köpen blev APPROVED (`asc-iap.mjs lista`) och skriv en rad
+  i BESLUT.md.
+- **Senare (1.1):** fler hotell (fjällen, öknen, isen), som femte stjärnans ruta lovar. Självuppdatering via
+  `version.json` på Pages, som inte finns än (`tools/slapp.mjs` ska skrivas). Fler skärmbilder och PPO-test.
