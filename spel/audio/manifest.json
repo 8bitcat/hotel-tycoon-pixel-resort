@@ -3,9 +3,17 @@
     "lounge": "music/lounge.m4a"
   },
   "sfx": {
+    "pling": "sfx/pling.m4a",
+    "dorr": "sfx/dorr.m4a",
+    "buss": "sfx/buss.m4a",
+    "hjarta": "sfx/hjarta.m4a",
+    "oj": "sfx/oj.m4a",
+    "stad": "sfx/stad.m4a",
+    "bygg": "sfx/bygg.m4a",
     "mynt": "sfx/mynt.m4a",
     "kassa": "sfx/kassa.m4a",
     "kop": "sfx/kop.m4a",
+    "gava": "sfx/gava.m4a",
     "klick": "sfx/klick.m4a",
     "fanfar": "sfx/fanfar.m4a"
   }
