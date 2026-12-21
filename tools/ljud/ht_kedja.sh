@@ -10,7 +10,7 @@ set -u
 MT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)   # tools/ljud i repot (ut/ ignoreras av git)
 AI=/d/GamesProjects/ai-ljud
 cd $AI
-export SANTA_LAS_I_SKRIPTET=1 PYTHONIOENCODING=utf-8 SANTA_MAX_GB=${SANTA_MAX_GB:-8} SANTA_MUSIK_VRAM=${SANTA_MUSIK_VRAM:-7.0}
+export SANTA_LAS_I_SKRIPTET=1 PYTHONIOENCODING=utf-8 SANTA_MAX_GB=${SANTA_MAX_GB:-8} SANTA_MUSIK_VRAM=${SANTA_MUSIK_VRAM:-6.0}   # skrivbordet tar ~5,7 GB; Windows lånar RAM vid behov
 mkdir -p $MT/ut
 export MT_KO_NR=${MT_KO_NR:-${JOBB_KO_NR:-}}
 TOT=14   # 1 låt + 13 ljud

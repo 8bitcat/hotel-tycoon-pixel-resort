@@ -261,7 +261,7 @@ function checkaIn(av = 'du'){
   ljud('pling');
   if(!S.forsta.incheck){ S.forsta.incheck = 1; PF.h('forsta_incheckning'); }
   if(gs.uppfylld){ flyt(gs.x, -30, '', '#ff9a84', 'hjarta'); ljud('hjarta'); }
-  S.gaster++;
+  S.gaster++; if(!S.gIdag || S.gIdag.d !== dagNyckel()) S.gIdag = { d: dagNyckel(), n: 0 }; S.gIdag.n++;
   if(S.guide.steg === 1 && !S.guide.klar) guideNasta();
   return true;
 }
@@ -1107,7 +1107,7 @@ async function start(){
   spara();
   PF.startaButik(() => {});
   PF.startaNotiser({ lage: () => { const tak = (S.ager.guldnyckel || S.ager.femstjarne ? 24 : 8) * 3600e3; return { kassaFull: S.guide.klar && (S.pers.rec || harBo()) ? NU() + tak : null, hotell: HOTELL() }; },
-    serverInfo: () => ({ stjarnor: S.stj, svit: S.dag.svit, idag: Math.min(99, Math.floor(T.idag / 100)) }), oppnad: () => {} });
+    serverInfo: () => ({ stjarnor: S.stj, svit: S.dag.svit, idag: S.gIdag && S.gIdag.d === dagNyckel() ? Math.min(99, S.gIdag.n) : 0 }), oppnad: () => {} });
   PF.startaUppdatering();
   if(!T.modal && S.guide.klar && dagensGava()) setTimeout(() => { if(!T.modal) T.modal = 'gava'; }, 800);
   window.SPEL = { S: () => S, T, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), nyStjarna, checkaIn, guideKlar, spara, ladda: () => { ladda(); }, kopRum, uppgradera, G, rumLage };

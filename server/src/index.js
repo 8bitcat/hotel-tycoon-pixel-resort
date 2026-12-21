@@ -1,13 +1,13 @@
 // Hotel Tycoon: Pixel Resort – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån, ingen cron).
-// Kopierad från heroes-tycoon/server (Dawnkeep Heroes) 2026-12-20. Kompisar via sexsiffrig kod, dagens resultat (ben
-// hittade i dag), kompispush («din kompis gräver nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
+// Kopierad från heroes-tycoon/server (Dawnkeep Heroes) 2026-12-20. Kompisar via sexsiffrig kod, dagens resultat (gäster
+// incheckade i dag), kompispush («din kompis driver sitt hotell nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
 // står i README.md. /lana, /tack och /tack/hamta finns kvar från skalet så att klientskalet (vanner.js) inte går sönder,
-// men Museum Tycoon 1.0 behöver dem inte. Kort:
+// men Hotel Tycoon 1.0 behöver dem inte. Kort:
 //   POST /reg        {id, namn, sprak, tz, token?, rang?, streak?}             → {kod}
 //   POST /van        {id, kod}                                                → {ok, vanner} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
 //   POST /van/bort   {id, kod}                                                → {ok}
 //   GET  /vanner?id=&dag=                                                    → {kod, vanner:[{kod, namn, rang, streak, idag, inne, lanad}]}
-//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = ben hittade i dag; + push till kompisarna)
+//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = gäster incheckade i dag; + push till kompisarna)
 //   POST /lana       {id, hjalte: {namn, klass, niva} | null}                 → {ok}   (oanvänd)
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
@@ -18,7 +18,7 @@
 //        · /test/texter {nyckel, sprak} · /test/larm {nyckel}  (bara med TEST_NYCKEL)
 // Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut.
 // Tysta timmar 21–08 i mottagarens tid (spelens notisregel).
-// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (museets betyg), streak, dagens resultat och när appen senast
+// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (hotellets stjärnor), streak, dagens resultat och när appen senast
 // hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -51,68 +51,68 @@ function sprakRen(v) {
   if (s === 'in') return 'id';
   return SPRAK.includes(s) ? s : 'en';
 }
-// klasserna som /lana och /tack godtar (kvar från skalet, används inte av Museum Tycoon 1.0)
+// klasserna som /lana och /tack godtar (kvar från skalet, används inte av Hotel Tycoon 1.0)
 const KLASSER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith'];
 const plPl = (k, a, b, c) => (k === 1 ? a : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? b : c);
 
-const TITEL = 'Museum Tycoon';
+const TITEL = 'Hotel Tycoon';
 const TEXT = {
-  // kompispush («din kompis gräver nu»): {namn} gräver just nu och har hittat {k} ben i dag
+  // kompispush («din kompis driver sitt hotell nu»): {namn} har checkat in {k} gäster i dag
   van: {
-    en: (n, k) => `${n} is digging right now and has found ${k} ${k === 1 ? 'bone' : 'bones'} today. Your museum is waiting!`,
-    sv: (n, k) => `${n} gräver just nu och har hittat ${k} ben i dag. Ditt museum väntar!`,
-    de: (n, k) => `${n} gräbt gerade und hat heute ${k} Knochen gefunden. Dein Museum wartet!`,
-    fr: (n, k) => `${n} fouille en ce moment et a trouvé ${k} os aujourd'hui. Ton musée t'attend !`,
-    es: (n, k) => `${n} está excavando ahora mismo y hoy ha encontrado ${k} ${k === 1 ? 'hueso' : 'huesos'}. ¡Tu museo te espera!`,
-    it: (n, k) => `${n} sta scavando proprio ora e oggi ha trovato ${k} ${k === 1 ? 'osso' : 'ossa'}. Il tuo museo ti aspetta!`,
-    pt: (n, k) => `${n} está escavando agora e encontrou ${k} ${k === 1 ? 'osso' : 'ossos'} hoje. Seu museu está esperando por você!`,
-    nl: (n, k) => `${n} is nu aan het graven en heeft vandaag ${k} ${k === 1 ? 'bot' : 'botten'} gevonden. Je museum wacht op je!`,
-    da: (n, k) => `${n} graver lige nu og har fundet ${k} ${k === 1 ? 'knogle' : 'knogler'} i dag. Dit museum venter!`,
-    nb: (n, k) => `${n} graver akkurat nå og har funnet ${k} bein i dag. Museet ditt venter!`,
-    fi: (n, k) => `${n} kaivaa juuri nyt ja on löytänyt tänään ${k} ${k === 1 ? 'luun' : 'luuta'}. Museosi odottaa!`,
-    pl: (n, k) => `Gracz ${n} właśnie kopie i ma dziś na koncie ${k} ${plPl(k, 'znalezioną kość', 'znalezione kości', 'znalezionych kości')}. Twoje muzeum czeka!`,
-    tr: (n, k) => `${n} şu anda kazı yapıyor ve bugün ${k} kemik buldu. Müzen seni bekliyor!`,
-    id: (n, k) => `${n} sedang menggali dan sudah menemukan ${k} tulang hari ini. Museummu menunggu!`,
-    ms: (n, k) => `${n} sedang menggali dan telah menemui ${k} tulang hari ini. Muzium anda sedang menanti!`,
+    en: (n, k) => `${n} is running their hotel right now and has checked in ${k} ${k === 1 ? 'guest' : 'guests'} today. Your guests are waiting!`,
+    sv: (n, k) => `${n} driver sitt hotell just nu och har checkat in ${k} ${k === 1 ? 'gäst' : 'gäster'} i dag. Dina gäster väntar!`,
+    de: (n, k) => `${n} führt gerade sein Hotel und hat heute ${k} ${k === 1 ? 'Gast' : 'Gäste'} eingecheckt. Deine Gäste warten!`,
+    fr: (n, k) => `${n} gère son hôtel en ce moment et a accueilli ${k} ${k === 1 ? 'client' : 'clients'} aujourd'hui. Tes clients t'attendent !`,
+    es: (n, k) => `${n} está llevando su hotel ahora mismo y hoy ha recibido ${k} ${k === 1 ? 'huésped' : 'huéspedes'}. ¡Tus huéspedes te esperan!`,
+    it: (n, k) => `${n} sta gestendo il suo hotel proprio ora e oggi ha accolto ${k} ${k === 1 ? 'ospite' : 'ospiti'}. I tuoi ospiti ti aspettano!`,
+    pt: (n, k) => `${n} está cuidando do hotel agora e recebeu ${k} ${k === 1 ? 'hóspede' : 'hóspedes'} hoje. Seus hóspedes estão esperando!`,
+    nl: (n, k) => `${n} runt nu zijn hotel en heeft vandaag ${k} ${k === 1 ? 'gast' : 'gasten'} ingecheckt. Je gasten wachten op je!`,
+    da: (n, k) => `${n} driver sit hotel lige nu og har tjekket ${k} ${k === 1 ? 'gæst' : 'gæster'} ind i dag. Dine gæster venter!`,
+    nb: (n, k) => `${n} driver hotellet sitt akkurat nå og har sjekket inn ${k} ${k === 1 ? 'gjest' : 'gjester'} i dag. Gjestene dine venter!`,
+    fi: (n, k) => `${n} pyörittää hotelliaan juuri nyt ja on kirjannut tänään sisään ${k} ${k === 1 ? 'vieraan' : 'vierasta'}. Vieraasi odottavat!`,
+    pl: (n, k) => `Gracz ${n} właśnie prowadzi swój hotel i ma dziś ${k} ${plPl(k, 'zameldowanego gościa', 'zameldowanych gości', 'zameldowanych gości')}. Twoi goście czekają!`,
+    tr: (n, k) => `${n} şu anda otelini işletiyor ve bugün ${k} misafir ağırladı. Misafirlerin seni bekliyor!`,
+    id: (n, k) => `${n} sedang mengurus hotelnya dan sudah menyambut ${k} tamu hari ini. Tamumu menunggu!`,
+    ms: (n, k) => `${n} sedang menguruskan hotelnya dan telah menyambut ${k} tetamu hari ini. Tetamu anda sedang menanti!`,
   },
-  // tackpush (bara om /tack används; Museum Tycoon 1.0 gör det inte): {namn} skickade {guld} mynt som tack
+  // tackpush (bara om /tack används; Hotel Tycoon 1.0 gör det inte): {namn} skickade {guld} mynt som tack
   tack: {
-    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at the museum!`,
-    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem i museet!`,
-    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir im Museum!`,
-    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer au musée !`,
-    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en el museo!`,
-    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale al museo!`,
-    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as no museu!`,
-    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op in het museum!`,
-    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem i museet!`,
-    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem i museet!`,
-    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne museosta!`,
-    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je w muzeum!`,
-    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Müzeye gelip al!`,
-    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di museum!`,
-    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di muzium!`,
+    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at the hotel!`,
+    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem på hotellet!`,
+    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir im Hotel!`,
+    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer à l'hôtel !`,
+    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en el hotel!`,
+    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale in hotel!`,
+    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as no hotel!`,
+    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op in het hotel!`,
+    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem på hotellet!`,
+    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem på hotellet!`,
+    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne hotellista!`,
+    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je w hotelu!`,
+    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Otele gelip al!`,
+    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di hotel!`,
+    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di hotel!`,
   },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
-    en: () => 'Fresh bones are waiting under the ground, and your museum needs a new skeleton. Come back and dig!',
-    sv: () => 'Nya ben väntar under jorden, och ditt museum behöver ett nytt skelett. Kom tillbaka och gräv!',
-    de: () => 'Neue Knochen warten unter der Erde, und dein Museum braucht ein neues Skelett. Komm zurück und grab!',
-    fr: () => "De nouveaux os t'attendent sous terre, et ton musée a besoin d'un nouveau squelette. Reviens creuser !",
-    es: () => 'Nuevos huesos te esperan bajo tierra y tu museo necesita un nuevo esqueleto. ¡Vuelve a excavar!',
-    it: () => 'Nuove ossa ti aspettano sottoterra e il tuo museo ha bisogno di un nuovo scheletro. Torna a scavare!',
-    pt: () => 'Novos ossos esperam por você debaixo da terra, e seu museu precisa de um novo esqueleto. Volte a escavar!',
-    nl: () => 'Nieuwe botten wachten onder de grond, en je museum heeft een nieuw skelet nodig. Kom terug en graaf!',
-    da: () => 'Nye knogler venter under jorden, og dit museum mangler et nyt skelet. Kom tilbage og grav!',
-    nb: () => 'Nye bein venter under bakken, og museet ditt trenger et nytt skjelett. Kom tilbake og grav!',
-    fi: () => 'Uudet luut odottavat maan alla, ja museosi kaipaa uutta luurankoa. Tule takaisin kaivamaan!',
-    pl: () => 'Pod ziemią czekają nowe kości, a twoje muzeum potrzebuje nowego szkieletu. Wróć i kop!',
-    tr: () => 'Toprağın altında yeni kemikler bekliyor ve müzenin yeni bir iskelete ihtiyacı var. Geri dön ve kaz!',
-    id: () => 'Tulang-tulang baru menunggu di bawah tanah, dan museummu butuh kerangka baru. Ayo kembali menggali!',
-    ms: () => 'Tulang baharu sedang menanti di bawah tanah, dan muzium anda memerlukan rangka baharu. Kembalilah menggali!',
+    en: () => 'The bus is full of new guests and the reception bell is ringing. Come back to your hotel!',
+    sv: () => 'Bussen är full av nya gäster och det plingar i receptionen. Kom tillbaka till ditt hotell!',
+    de: () => 'Der Bus ist voller neuer Gäste und die Rezeptionsklingel läutet. Komm zurück in dein Hotel!',
+    fr: () => "Le bus est plein de nouveaux clients et la sonnette de la réception retentit. Reviens à ton hôtel !",
+    es: () => 'El autobús está lleno de huéspedes nuevos y suena el timbre de la recepción. ¡Vuelve a tu hotel!',
+    it: () => 'Il pullman è pieno di nuovi ospiti e il campanello della reception suona. Torna al tuo hotel!',
+    pt: () => 'O ônibus está cheio de hóspedes novos e a campainha da recepção está tocando. Volte para o seu hotel!',
+    nl: () => 'De bus zit vol nieuwe gasten en de bel bij de receptie rinkelt. Kom terug naar je hotel!',
+    da: () => 'Bussen er fuld af nye gæster, og klokken i receptionen ringer. Kom tilbage til dit hotel!',
+    nb: () => 'Bussen er full av nye gjester, og klokken i resepsjonen ringer. Kom tilbake til hotellet ditt!',
+    fi: () => 'Bussi on täynnä uusia vieraita ja vastaanoton kello soi. Tule takaisin hotelliisi!',
+    pl: () => 'Autobus jest pełen nowych gości, a dzwonek w recepcji dzwoni. Wróć do swojego hotelu!',
+    tr: () => 'Otobüs yeni misafirlerle dolu ve resepsiyon zili çalıyor. Oteline geri dön!',
+    id: () => 'Bus penuh tamu baru dan bel resepsionis berbunyi. Ayo kembali ke hotelmu!',
+    ms: () => 'Bas penuh dengan tetamu baharu dan loceng kaunter sedang berbunyi. Kembalilah ke hotel anda!',
   },
 };
-// Spelets händelse (t.ex. veckans fyndplats): Museum Tycoon 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
+// Spelets händelse: Hotel Tycoon 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
 // en klient som jämför datum aldrig ser den som aktiv. En händelse slås på utan appbygge med Worker-variablerna
 // HANDELSE_ID/HANDELSE_START/HANDELSE_END.
 const HANDELSE = { id: 'none', start: '2099-12-30', end: '2099-12-31' };
@@ -185,7 +185,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar museet/grävplatsen för allt utom tack
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar hotellet för allt utom tack
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -234,9 +234,9 @@ main{padding:32px 24px;max-width:360px;background:rgba(28,34,64,.85);border:2px 
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c14e;margin:0 0 28px}
 a.knapp{display:block;background:#f2c14e;color:#1c2240;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#e8b98a;font-size:15px}</style></head><body><main>
-<h1>Hotel Tycoon: Pixel Resort</h1><p>A friend invites you to dig for dinosaur bones. Add their code, brush the fossils free, build skeletons and see whose museum draws the most visitors!</p>
+<h1>Hotel Tycoon: Pixel Resort</h1><p>A friend invites you to run a seaside hotel. Add their code, check in guests, build rooms and see whose hotel gets five stars first!</p>
 <div class="kod">${kod}</div>
-<a class="knapp" href="hoteltycoon://v/${kod}">Open Museum Tycoon</a>
+<a class="knapp" href="hoteltycoon://v/${kod}">Open Hotel Tycoon</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
@@ -249,7 +249,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Hotel Tycoon: Pixel Resort – the bones are waiting under the ground.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Hotel Tycoon: Pixel Resort – the next bus with guests is on its way.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -450,8 +450,8 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
-  // dagens resultat: antalet hittade ben (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
-  // Kompispushen («din kompis gräver nu») går första gången i dag som minst ett ben är hittat.
+  // dagens resultat: antalet incheckade gäster (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
+  // Kompispushen («din kompis driver sitt hotell nu») går första gången i dag som minst en gäst checkat in.
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
@@ -470,7 +470,7 @@ export class Hub extends DurableObject {
     const push = [];
     for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.stjarnor, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
       WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
-      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan hittat ett ben i dag (spelar redan)
+      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan checkat in en gäst i dag (spelar redan)
       const l = lokal(nu, f.tz);
       if (tystH(l.h)) continue;                       // tysta timmar 21–08 hos mottagaren
       if (f.vpush === l.dag) continue;                // högst en kompispush per mottagare och dag
