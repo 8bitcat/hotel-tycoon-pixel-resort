@@ -6,7 +6,8 @@ const ROT = path.resolve(__dirname, '..'), UT = path.join(ROT, 'spel', 'assets',
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
-  const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage(), fel = [];
+  console.time('start'); const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage(), fel = []; console.timeEnd('start');
+  p.on('console', m => console.log('konsol:', m.text()));
   p.on('pageerror', e => fel.push(String(e)));
   await p.goto(`http://127.0.0.1:${srv.address().port}/tools/ikon.html`); await p.waitForFunction(() => window.__ut, null, { timeout: 30000 }).catch(() => {});
   if(fel.length){ console.error(fel); process.exit(1); }

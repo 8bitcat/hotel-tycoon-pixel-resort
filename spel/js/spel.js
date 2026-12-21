@@ -126,7 +126,7 @@ function malText(m){
   if(m.t === 'gaster') return L(['Check in {0} guests', 'Checka in {0} gäster'], n);
   if(m.t === 'nojda') return L(['{0} guests with their wish met', '{0} gäster som fått sin önskan'], n);
   if(m.t === 'stad') return L(['Hire {0} housekeepers', 'Anställ {0} städare'], n);
-  if(m.t === 'anl') return L(['Build the {0}', 'Bygg {0}'], L(ANL[m.id].namn).toLowerCase());
+  if(m.t === 'anl') return L(['Build the {0}', 'Bygg {0}'], gemen(L(ANL[m.id].namn)));
   if(m.t === 'niva') return n === 1 ? L(['A {0} room', 'Ett rum i {0}'], L(NIVA[m.n].namn)) : L(['{0} rooms at {1}', '{0} rum i {1}'], n, L(NIVA[m.n].namn));
   return '';
 }
@@ -171,6 +171,8 @@ function txtBryt(s, x, y, max, o = {}){
   return rader.length * rad;
 }
 function antalRader(s, max, size){ g.font = `400 ${size}px ${FONT}`; let r = '', n = 0; for(const w of String(s).split(' ')){ const t = r ? r + ' ' + w : w; if(g.measureText(t).width > max && r){ n++; r = w; } else r = t; } return n + (r ? 1 : 0); }
+// namn mitt i en mening: gemener, utom på tyska där substantiv har stor bokstav
+const gemen = (s) => LANG === 'de' ? s : s.toLowerCase();
 const textBredd = (s, size = 14, bold) => { g.font = `${bold ? 700 : 400} ${size}px ${FONT}`; return g.measureText(String(s)).width; };
 
 // ================= tryckytor =================
@@ -307,7 +309,7 @@ function uppdatera(dt){
       const vip = S.guide.klar && S.vip.dag !== dagNyckel();
       if(vip){ S.vip.dag = dagNyckel(); }
       for(let i = 0; i < n; i++){ const gs = nyGast(158 + i * 6, vip && i === 0); gs.vantar = i * 0.45; }
-      if(vip) visaToast(L(["Today's VIP guest has arrived! Give them what they wish for.", 'Dagens VIP-gäst har kommit! Ge hen det hen önskar.']), 'krona');
+      if(vip) visaToast(L(['Today\'s VIP guest has arrived! Give them what they wish for.', 'Dagens VIP-gäst har kommit! Ge hen det hen önskar.']), 'krona');
       S.forsta.buss = 1; } }
   else if(B.lage === 'star'){ if(T.t - B.t > 2.2){ B.lage = 'aker'; } }
   else if(B.lage === 'aker'){ B.x += 80 * dt; if(B.x > WB - OX + 70){ B.lage = 'borta'; T.nastaBuss = Math.max(5, 12 - S.stj * 1.2) * (S.guide.klar ? 1 : 0.6); } }
@@ -395,7 +397,7 @@ function uppgradera(id){
 function byggAnl(id){
   const a = ANL[id]; if(S.mynt < a.pris){ ingaMynt(); return; }
   S.mynt -= a.pris; S.anl[id] = { start: NU(), slut: NU() + a.min * 60000, klar: false }; ljud('bygg');
-  visaToast(L(['Building the {0}: ready in {1}.', 'Bygger {0}: klart om {1}.'], L(a.namn).toLowerCase(), tidText(a.min * 60)), a.ikon); spara();
+  visaToast(L(['Building the {0}: ready in {1}.', 'Bygger {0}: klart om {1}.'], gemen(L(a.namn)), tidText(a.min * 60)), a.ikon); spara();
 }
 const diaPris = (id) => { const a = S.anl[id]; return a ? Math.max(1, Math.ceil((a.slut - NU()) / 60000)) : 0; };
 function byggKlart(id){
@@ -850,7 +852,7 @@ function mGuiden(){
   rader.push((x, y, w) => txt(L(['On the way', 'På vägen']), x + 4, y + 30, { size: 15, bold: true }));
   for(let s = 2; s <= 5; s++){
     const typ = Object.values(TYPER).find(t => t.stj === s), anl = Object.values(ANL).find(a => a.stj === s), k = VANING_STJ.indexOf(s);
-    const delar = [k > 0 ? L(['floor {0}', 'våning {0}'], k) : null, anl ? L(anl.namn).toLowerCase() : null, typ ? L(typ.namn).toLowerCase() : null].filter(Boolean).join(', ');
+    const delar = [k > 0 ? L(['floor {0}', 'våning {0}'], k) : null, anl ? gemen(L(anl.namn)) : null, typ ? gemen(L(typ.namn)) : null].filter(Boolean).join(', ');
     rader.push((x, y, w) => rad(x, y, w, S.stj >= s ? 'stjarna' : 'stjarnaTom', L(['{0} stars', '{0} stjärnor'], s), delar, null, null, { h: 52 }));
   }
   rader.push((x, y, w) => rad(x, y, w, 'karta', L(['New hotels', 'Nya hotell']), L(['Mountain lodge, desert oasis and ice palace: coming in an update.', 'Fjällstuga, ökenoas och isslott: kommer i en uppdatering.']), null, null, { h: 58 }));
@@ -993,8 +995,8 @@ function mStjarna(){
   let y = R.y + 84;
   const r = (ikon, t) => { rad(R.x, y, R.w, ikon, t, '', null, null, { h: 48 }); y += 54; };
   if(d.vaning > 0) r('plus', L(['A new floor: floor {0}', 'En ny våning: våning {0}'], d.vaning));
-  if(d.nyAnl) r(d.nyAnl.ikon, L(['You can now build: {0}', 'Nu kan du bygga: {0}'], L(d.nyAnl.namn).toLowerCase()));
-  if(d.nyTyp) r('buss', L(['New guests: {0}', 'Nya gäster: {0}'], L(d.nyTyp.namn).toLowerCase()));
+  if(d.nyAnl) r(d.nyAnl.ikon, L(['You can now build: {0}', 'Nu kan du bygga: {0}'], gemen(L(d.nyAnl.namn))));
+  if(d.nyTyp) r('buss', L(['New guests: {0}', 'Nya gäster: {0}'], gemen(L(d.nyTyp.namn))));
   r('diamant', '+10 ' + L(['diamonds', 'diamanter']));
   knapp(R.x, R.y + R.h - 50, R.w, 46, L(['Great!', 'Härligt!']), () => { stang(); T.cam = T.maxCam; }, { farg: 'gul', id: 'stjok' });
 }
@@ -1030,7 +1032,7 @@ function ritaGuide(){
   } else g.fillRect(0, 0, W, H);
   // textrutan: överst eller nederst, bort från det utpekade
   const w = jamn(Math.min(W - 24, 360)), ty = gr.r && gr.r.y < H / 2 ? H - SB - 210 : ST + 64, x = jamn((W - w) / 2);
-  const th = Math.max(92, 36 + Math.ceil(textBredd(gr.text, 14) / (w - 100)) * 18) + (gr.nasta ? 50 : 0);
+  const th = Math.max(92, 34 + antalRader(gr.text, w - 94, 14) * 18) + (gr.nasta ? 50 : 0);
   rit(G.pergament(w >> 1, jamn(th) >> 1), x, ty);
   FIG.rita(g, LOOK.du, gr.nasta ? 'wave' : 'idle', 0, Math.floor(T.t * 5), x + 40, ty + 66);
   txtBryt(gr.text, x + 82, ty + 22, w - 94, { size: 14, rad: 18 });

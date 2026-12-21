@@ -66,7 +66,7 @@ export function himmel(w, h){
       const t = y / Math.max(1, hor - 1);
       let i = 0; while(i < band.length - 2 && t > band[i + 1][1]) i++;
       const a = band[i], b = band[i + 1], u = (t - a[1]) / (b[1] - a[1]);
-      for(let x = 0; x < w; x++) P.px(x, y, A.bayer(x, y) < u ? b[0] : a[0]);
+      P.rect(0, y, w, 1, u < 0.5 ? a[0] : b[0]);
     }
     // sol som går ner i havet
     const sx = w - 46, sy = hor - 2;
@@ -78,7 +78,7 @@ export function himmel(w, h){
     // havet
     for(let y = hor; y < mark - 7; y++){
       const t = (y - hor) / 23;
-      for(let x = 0; x < w; x++) P.px(x, y, t < 0.3 ? (A.bayer(x, y) < t * 3 ? 0x6cc4e4 : 0x8ad4ea) : t < 0.7 ? 0x5cc0d4 : 0x3fa7b8);
+      P.rect(0, y, w, 1, t < 0.3 ? 0x8ad4ea : t < 0.7 ? 0x5cc0d4 : 0x3fa7b8);
     }
     // solens glitter i vattnet
     const R = rnd(7);
@@ -531,29 +531,44 @@ export const smaMynt = (fi) => bild('sm' + (fi % 4), 7, 7, (P) => { const w = [3
 
 // ---------- appikonen (1024×1024, ritas i 64×64 bildpunkter och förstoras ×16) ----------
 export function appikon(){
-  return bild('appikon', 64, 64, (P) => {
-    // himmel och hav
-    for(let y = 0; y < 64; y++) for(let x = 0; x < 64; x++) P.px(x, y, y < 18 ? (A.bayer(x, y) < y / 18 ? 0xa8e0e8 : 0x7ccce0) : y < 34 ? (A.bayer(x, y) < (y - 18) / 16 ? 0xffc890 : 0xffe0b4) : 0x5cc0d4);
-    P.ellips(52, 34, 7, 7, 0xffe070); P.rect(40, 34, 24, 30, 0x5cc0d4); P.rect(40, 34, 24, 1, 0xfff0a0);
-    for(let x = 0; x < 64; x++){ P.px(x, 53, 0xfff8ec); } P.rect(0, 54, 64, 10, PAL.sand[0]); P.rect(0, 54, 64, 1, PAL.sand[1]);
-    // hotellet i genomskärning
-    lada(P, 8, 18, 40, 37, [0xfff0d8, 0xf2d8b0, 0xd8b488]);
-    for(let y = 0; y < 8; y++){ const ins = (8 - y); P.rect(4 + ins, 10 + y, 48 - ins * 2, 1, y % 3 === 2 ? PAL.tak[2] : PAL.tak[1]); }
-    P.rect(4, 18, 48, 2, PAL.tra[1]);
-    for(let x = 4; x < 52; x++) P.px(x, 20, ((x >> 1) % 2) ? 0xfff8ec : PAL.rod[1]);
-    // två rum och lobbyn
-    const rum = (x, y, c, tacke) => { P.rect(x, y, 17, 12, c); P.rect(x + 9, y + 2, 6, 5, 0xffd8a8); P.rect(x + 9, y + 5, 6, 2, 0x5cc0d4); lada(P, x + 1, y + 8, 10, 3, PAL.tra); P.rect(x + 1, y + 7, 3, 2, 0xfff8ec); P.rect(x + 4, y + 7, 7, 2, tacke); };
-    rum(11, 22, 0x5cc0b4, PAL.rod[1]); rum(29, 22, 0xc04a52, GULD[1]);
-    P.rect(8, 34, 40, 2, PAL.tra[2]);
-    P.rect(11, 36, 35, 18, 0xfff0d4); lada(P, 13, 46, 14, 8, PAL.tra); P.rect(13, 45, 14, 1, PAL.rod[1]); P.ellips(24, 44, 1, 1, GULD[1]);
-    // piccolon med röd mössa
-    P.rect(32, 41, 5, 5, 0xf4c098); P.rect(32, 39, 5, 2, PAL.rod[1]); P.px(33, 43, MORK); P.px(35, 43, MORK); P.rect(31, 46, 7, 6, PAL.rod[1]); P.rect(34, 46, 1, 6, GULD[1]); P.rect(32, 52, 2, 2, MORK); P.rect(35, 52, 2, 2, MORK);
-    P.rect(39, 48, 5, 5, TEAL[1]); P.rect(40, 47, 3, 1, PAL.sten[3]);
-    // skylt och stjärnor
-    P.rect(16, 2, 24, 8, PAL.tra[3]); P.rect(17, 3, 22, 6, 0x3c3242);
-    for(let i = 0; i < 5; i++){ const x = 19 + i * 4; P.px(x, 5, 0xfff0a0); P.px(x + 1, 5, 0xfff0a0); P.px(x, 6, 0xf6d050); P.px(x + 1, 6, 0xf6d050); }
-    // palm
-    for(let y = 34; y < 55; y++) P.rect(57 + ((y - 34) / 10 | 0), y, 2, 1, PAL.tra[2]);
-    for(let i = 0; i < 6; i++){ P.rect(58 + i, 33 - (i >> 1), 2, 1, PAL.gras[2]); P.rect(57 - i, 33 - (i >> 1), 2, 1, PAL.gras[2]); P.rect(58 + i, 34 + (i >> 1), 2, 1, PAL.gras[3]); P.rect(55 - i, 34 + (i >> 1), 2, 1, PAL.gras[3]); }
+  // bakgrunden (platta band, ingen kontur) och hotellet med piccolon som eget lager med sel-out-kontur
+  const bg = bild('appikonBg', 64, 64, (P) => {
+    const band = [[0, 0x7ccce0], [10, 0xa8e0e8], [19, 0xffe0b4], [28, 0xffc890]];
+    for(let y = 0; y < 64; y++){ let c = band[0][1]; for(const [b, f] of band) if(y >= b) c = f; P.rect(0, y, 64, 1, c); }
+    P.rect(0, 34, 64, 20, 0x5cc0d4); P.rect(0, 34, 64, 1, 0xfff0a0); P.rect(0, 42, 64, 12, 0x3fa7b8);
+    for(const [x, y] of [[44, 37], [52, 39], [58, 36], [48, 45], [56, 47]]) P.rect(x, y, 3, 1, 0xc8f0f4);
+    P.rect(0, 53, 64, 1, 0xfff8ec); P.rect(0, 54, 64, 10, PAL.sand[0]); P.rect(0, 54, 64, 1, PAL.sand[1]);
+    for(const [x, y] of [[6, 58], [30, 60], [50, 57], [60, 61]]) P.px(x, y, PAL.sand[2]);
+    // moln
+    P.rect(4, 6, 12, 3, 0xfff8ec); P.rect(7, 4, 6, 2, 0xfff8ec); P.rect(46, 9, 10, 2, 0xfff8ec); P.rect(49, 7, 5, 2, 0xfff8ec);
   }, false);
+  const fg = bild('appikonFg', 64, 64, (P) => {
+    // hotellet i genomskärning
+    lada(P, 8, 19, 40, 36, [0xfff0d8, 0xf2d8b0, 0xd8b488]);
+    for(let y = 0; y < 8; y++){ const ins = 8 - y; P.rect(4 + ins, 11 + y, 48 - ins * 2, 1, y % 3 === 2 ? PAL.tak[2] : y === 0 ? PAL.tak[0] : PAL.tak[1]); }
+    P.rect(4, 19, 48, 2, PAL.tra[1]); P.rect(4, 19, 48, 1, PAL.tra[0]);
+    for(let x = 4; x < 52; x++) P.px(x, 21, ((x >> 1) % 2) ? 0xfff8ec : PAL.rod[1]);
+    const rum = (x, y, c, cm, tacke) => { P.rect(x, y, 17, 12, c); P.rect(x, y, 17, 1, cm); P.rect(x + 9, y + 2, 6, 5, 0xffd8a8); P.rect(x + 9, y + 5, 6, 2, 0x5cc0d4); P.rect(x + 9, y + 2, 6, 1, 0xfff8ec);
+      lada(P, x + 1, y + 8, 11, 3, PAL.tra); P.rect(x + 1, y + 7, 3, 2, 0xfff8ec); P.rect(x + 4, y + 7, 8, 2, tacke); };
+    rum(11, 23, 0x5cc0b4, 0x3fa7a0, PAL.rod[1]); rum(29, 23, 0xc04a52, 0x8c2e40, GULD[1]);
+    P.rect(28, 23, 1, 12, 0xd8b488);
+    P.rect(8, 35, 40, 2, PAL.tra[2]); P.rect(8, 35, 40, 1, PAL.tra[1]);
+    P.rect(11, 37, 35, 17, 0xfff0d4); P.rect(11, 51, 35, 3, PAL.sten[1]);
+    lada(P, 13, 45, 15, 9, PAL.tra); P.rect(13, 44, 15, 2, PAL.rod[1]); P.rect(13, 44, 15, 1, PAL.rod[0]);
+    P.ellips(24, 42, 2, 1, GULD[1]); P.px(24, 40, GULD[2]); P.px(23, 41, 0xfff0a0);
+    // piccolon med röd mössa och resväska
+    P.rect(32, 41, 5, 5, 0xf4c098); P.rect(31, 39, 7, 2, PAL.rod[1]); P.rect(31, 39, 7, 1, PAL.rod[0]); P.px(33, 43, MORK); P.px(35, 43, MORK); P.px(34, 45, 0xd8986e);
+    P.rect(31, 46, 7, 6, PAL.rod[1]); P.rect(31, 46, 1, 6, PAL.rod[0]); P.rect(34, 46, 1, 6, GULD[1]); P.rect(32, 52, 2, 2, 0x3c3242); P.rect(35, 52, 2, 2, 0x3c3242);
+    lada(P, 39, 47, 6, 6, TEAL); P.rect(40, 46, 4, 1, PAL.sten[3]); P.px(40, 48, 0xfff8ec);
+    // skylten med tre stjärnor
+    P.rect(15, 2, 26, 9, PAL.tra[3]); P.rect(16, 3, 24, 7, 0x3c3242);
+    const stj = (cx, cy) => { ['..X..', '.XXX.', 'XXXXX', '.XXX.', '.X.X.'].forEach((r, y) => [...r].forEach((ch, x) => { if(ch === 'X') P.px(cx - 2 + x, cy - 2 + y, y < 2 && x <= 2 ? 0xfff0a0 : y === 4 ? GULD[2] : GULD[1]); })); };
+    stj(21, 6); stj(28, 6); stj(35, 6);
+    // palm
+    for(let y = 33; y < 55; y++) P.rect(56 + ((y - 33) / 11 | 0), y, 2, 1, y % 3 ? PAL.tra[2] : PAL.tra[3]);
+    for(let i = 0; i < 6; i++){ P.rect(57 + i, 32 - (i >> 1), 2, 1, PAL.gras[1]); P.rect(55 - i, 32 - (i >> 1), 2, 1, PAL.gras[1]); P.rect(57 + i, 33 + (i >> 1), 2, 1, PAL.gras[2]); P.rect(54 - i, 33 + (i >> 1), 2, 1, PAL.gras[2]); }
+    P.rect(56, 31, 2, 2, PAL.tra[3]);
+  }, true);
+  let c = CACHE.get('appikon'); if(c) return c;
+  c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.drawImage(bg, 0, 0); g.drawImage(fg, 0, 0); CACHE.set('appikon', c); return c;
 }
