@@ -45,14 +45,14 @@
   // P.skugga(cx,cy,rx,ry,a) en mjuk markskugga · P.dither(x,y,w,h,c1,c2,t) blandar två färger med Bayer-mönster
   function Pix(w, h){
     const d = new Int32Array(w * h).fill(-1), a = new Float32Array(w * h);
-    const P = { w, h, d,
+    const P = { w, h, d, a,
       px(x, y, c, al = 1){ x = Math.floor(x); y = Math.floor(y); if(x < 0 || y < 0 || x >= w || y >= h || c == null || c < 0) return;
         const i = y * w + x; if(al >= 1 || d[i] < 0){ d[i] = c; a[i] = al >= 1 ? 1 : Math.max(a[i], al); return; } d[i] = mix(d[i], c, al); },
       get(x, y){ return x < 0 || y < 0 || x >= w || y >= h ? -1 : d[y * w + x]; },
       rect(x, y, rw, rh, c, al){ for(let j = 0; j < rh; j++) for(let i = 0; i < rw; i++) P.px(x + i, y + j, c, al); },
       ram(x, y, rw, rh, c){ for(let i = 0; i < rw; i++){ P.px(x + i, y, c); P.px(x + i, y + rh - 1, c); } for(let j = 0; j < rh; j++){ P.px(x, y + j, c); P.px(x + rw - 1, y + j, c); } },
       linje(x0, y0, x1, y1, c){ const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for(let i = 0; i <= n; i++) P.px(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), c); },
-      ellips(cx, cy, rx, ry, c, al){ for(let y = -ry; y <= ry; y++) for(let x = -rx; x <= rx; x++) if((x * x) / (rx * rx + .5) + (y * y) / (ry * ry + .5) <= 1) P.px(cx + x, cy + y, c, al); },
+      ellips(cx, cy, rx, ry, c, al){ for(let y = -ry; y <= ry; y++) for(let x = -rx; x <= rx; x++) if((x * x) / ((rx + .4) * (rx + .4)) + (y * y) / ((ry + .4) * (ry + .4)) <= 1) P.px(cx + x, cy + y, c, al); },
       dither(x, y, rw, rh, c1, c2, t){ for(let j = 0; j < rh; j++) for(let i = 0; i < rw; i++) P.px(x + i, y + j, bayer(x + i, y + j) < t ? c2 : c1); },
       skugga(cx, cy, rx, ry, al = 0.28){ for(let y = -ry; y <= ry; y++) for(let x = -rx; x <= rx; x++) if((x * x) / (rx * rx + .5) + (y * y) / (ry * ry + .5) <= 1){
         const i = Math.floor(cy + y) * w + Math.floor(cx + x); if(cx + x < 0 || cy + y < 0 || cx + x >= w || cy + y >= h) continue;

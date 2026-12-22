@@ -7,3 +7,7 @@ build/
 tools/foto/
 spel/bilder/
 tools/ljud/ut/
+tools/out/
+# byggs av app/build.mjs vid varje bygge
+app/www/
+app/ios/App/App/Assets.xcassets/**/*.png
