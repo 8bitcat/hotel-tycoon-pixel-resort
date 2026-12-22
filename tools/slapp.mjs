@@ -3,14 +3,24 @@
 // 1. VERSION i spel/js/config.js.  2. app/paket.mjs bygger app/www och packar app-paket/hotell-<version>.zip.
 // 3. version.json i repots rot: {version, title, zip, sha256} – appen (spel/js/plattform.js) läser WEB + version.json,
 //    hämtar paketet och byter vid nästa start.  4. commit, tagg v<version>, push (tools/push.sh) → GitHub Pages (~1 min).
+//   node tools/slapp.mjs 1.0.1 --prova      visar om spärren släpper igenom och provbygger paketet, publicerar aldrig
 // Medan en version ligger hos App Review stoppar skriptet sig självt (regeln i appstore.md).
 // Ett nytt App Store-bygge behövs bara när något i app/ (Capacitor, tillägg, Info.plist) ändrats.
 import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const [V, title = ''] = process.argv.slice(2);
-if (!/^\d+\.\d+\.\d+$/.test(V || '')) { console.log('använd: node tools/slapp.mjs 1.0.1 "Vad som är nytt"'); process.exit(1); }
+const PROVA = process.argv.includes('--prova');
+const [V, title = ''] = process.argv.slice(2).filter((a) => a !== '--prova');
+if (!/^\d+\.\d+\.\d+$/.test(V || '')) { console.log('använd: node tools/slapp.mjs 1.0.1 "Vad som är nytt" [--prova]'); process.exit(1); }
+// Spärren: inget släpp medan en version ligger hos Apple. Går läget inte att läsa blir det heller inget släpp.
 const lage = execFileSync(process.execPath, [path.join(ROOT, 'asc', 'asc-app.mjs'), 'inskick'], { cwd: ROOT, encoding: 'utf8' });
-if (/WAITING_FOR_REVIEW|IN_REVIEW/.test(lage)) { console.error('STOPP: en version ligger hos App Review. Släpp när den är godkänd.'); process.exit(1); }
+const hinder = !/^[0-9a-f-]{36} [A-Z_]+/m.test(lage) ? 'läget i App Store Connect gick inte att läsa'
+  : /WAITING_FOR_REVIEW|IN_REVIEW/.test(lage) ? 'en version ligger hos App Review, släpp när den är godkänd' : '';
+if (PROVA) {   // bygger paketet i tools/out/paket och slutar här: ingen fil i repot ändras, inget committas eller pushas
+  console.log(hinder ? `spärren: STOPP, ${hinder}` : 'spärren: fritt att släppa');
+  execFileSync(process.execPath, [path.join(ROOT, 'app', 'paket.mjs'), 'tools/out/paket'], { cwd: ROOT, stdio: 'inherit' });
+  process.exit(0);
+}
+if (hinder) { console.error(`STOPP: ${hinder}.`); process.exit(1); }
 const cfgF = path.join(ROOT, 'spel', 'js', 'config.js');
 fs.writeFileSync(cfgF, fs.readFileSync(cfgF, 'utf8').replace(/export const VERSION = '[^']*';/, `export const VERSION = '${V}';`));
 const ut = execFileSync(process.execPath, [path.join(ROOT, 'app', 'paket.mjs')], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });

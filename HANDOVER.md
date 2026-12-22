@@ -27,9 +27,18 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
   3. `node asc/asc-testflight.mjs --bundle io.eightbitcat.hoteltycoonpixelresort`, `node asc/asc-app.mjs bygge`, sedan `skicka`.
   4. SendMessage till «App Store-läget» med det nya inskicks-id:t.
 - **Godkänd 1.0 – gör detta direkt, i den här ordningen:**
-  1. Självuppdateringen med omritningen, **före** 1.1 skickas in (den får inte gå ut medan en version granskas):
-     `node tools/slapp.mjs 1.0.1 "Ny grafik"`. Paketet är provbyggt 22 dec, men skriptet är inte kört och inget är släppt.
-     Det ska stoppa sig självt medan en version ligger hos Apple. Kontrollera efteråt att `version.json` och paketet svarar 200.
+  1. Självuppdateringen med omritningen, **före** 1.1 skickas in: `node tools/slapp.mjs 1.0.1 "Ny grafik"`.
+     - Skriptet vägrar medan en version ligger hos Apple, eller om läget inte går att läsa. `--prova` visar spärren och
+       provbygger paketet utan att publicera. Kört 22 dec: spärren sa STOPP, paketet blev 46 filer. Ett skarpt släpp är inte kört.
+     - **Bygge 1 (det som granskas) hämtar uppdateringar från rätt adress**, så grafiken behöver inte vänta på 1.1.
+       Koden från f587361 kördes mot ett låtsassläpp (`node tools/uppdateringsprov.cjs f587361`): den läser
+       https://8bitcat.github.io/hotel-tycoon-pixel-resort/version.json, hämtar 1.0.1 och väljer det till nästa start.
+       Provet hade en låtsad iPhone-brygga, så hämtningen är inte sedd på en riktig telefon. Samma metod som School Tycoon
+       (24 släpp). Bubble Shooter är ingen bra förlaga: den har inte släppt någon självuppdatering.
+     - `version.json` (1.0.0, utan paket) är committad men **inte pushad**, eftersom en push lägger ut den på Pages.
+       Släppskriptet skriver över den och pushar allt.
+     - Kontrollera efteråt att `version.json` och paketet svarar 200, och se på telefonen att den nya grafiken kommer efter omstart.
+     - Den nya appikonen följer inte med självuppdateringen. Den kommer med 1.1.
   2. Skapa och skicka in **1.1** med den nya grafiken, den nya appikonen och de nya butiksbilderna (`asc/asc-ny-version.mjs`,
      nytt bygge med version 1.1 via byggkön). Bilderna finns i `app/store/skarmbilder/` (15 språk × 5). De visar julgranen:
      kör om `node tools/storebilder.cjs alla` (knappt 2 minuter) om 1.1 skickas in efter julen. Spelversionen i
