@@ -1,4 +1,4 @@
-# Hotel Tycoon: Pixel Resort – överlämning (21 dec 2026, efter inskicket av 1.0)
+# Hotel Tycoon: Pixel Resort – överlämning (22 dec 2026, efter omritningen)
 
 Bundle `io.eightbitcat.hoteltycoonpixelresort`, Apple ID 6850263794, repo `8bitcat/hotel-tycoon-pixel-resort` (publikt,
 Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/studio/fabrik/koncept/k-202612202030-1.json`
@@ -11,6 +11,10 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
 - **Inget pågår.** Ingen vakt, ingen loop, inget bakgrundsskal, och inget jobb i byggkön eller i grafikkortets kö
   (bygg:274/job-000353 är klart, gpu:89/job-000347 är klart).
 
+- **Omritningen är klar (22 dec)** och ligger i master (grenen `omritning`). Den är bara ute i TestFlight som 1.0 (2).
+  Inskicket är orört: Apple granskar bygge 1 med den gamla grafiken. Före och efter:
+  https://kingensdator.taildec823.ts.net/rapport/hotel-tycoon-pixel-resort-omritning/
+
 ## Vad som väntar och på vad
 - **Apple:** granskningen av 1.0 och de 7 köpen. Tornet väcker sessionen när läget ändras.
 
@@ -22,7 +26,13 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
      Byggnumret räknas upp själv.
   3. `node asc/asc-testflight.mjs --bundle io.eightbitcat.hoteltycoonpixelresort`, `node asc/asc-app.mjs bygge`, sedan `skicka`.
   4. SendMessage till «App Store-läget» med det nya inskicks-id:t.
-- **Godkänd:** appen går ut av sig själv. Kontrollera att köpen är APPROVED (`node asc/asc-iap.mjs lista`), skriv en rad
+- **Godkänd 1.0 – gör detta direkt, i den här ordningen:**
+  1. Skapa och skicka in **1.1** med den nya grafiken, den nya appikonen och de nya butiksbilderna (`asc/asc-ny-version.mjs`,
+     nytt bygge med version 1.1 via byggkön). Bilderna finns i `app/store/skarmbilder/` (15 språk × 5). De visar julgranen:
+     kör om `node tools/storebilder.cjs alla` (knappt 2 minuter) om 1.1 skickas in efter julen.
+  2. Självuppdateringen: `tools/slapp.mjs` och `version.json` på Pages saknas. Gör dem (kopiera från ett systerspel), så att
+     1.0 får den nya grafiken utan att vänta på 1.1.
+  3. Appen går ut av sig själv. Kontrollera att köpen är APPROVED (`node asc/asc-iap.mjs lista`), skriv en rad
   i BESLUT.md och kör `klart.mjs --typ slappt`.
 - **1.1 (senare):**
   - fler hotell (fjällen, öknen, isen), som rutan för femte stjärnan lovar;
@@ -43,7 +53,9 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
 
 ## Hur projektet hänger ihop
 - **Spelet (`spel/`):**
-  - Canvas i Drömgården-stilen: `js/kit.js` och `js/figur.js` kommer från dromgarden-app. Resten ritas i `js/grafik.js`.
+  - Canvas i Drömgården-stilen: `js/kit.js` kommer från dromgarden-app. Figurerna ritas i `js/gast.js` och resten i `js/grafik.js`.
+  - Typsnittet byggs med `python tools/typsnitt/bygg.py`. Bilder av alla vyer: `node tools/omritning.cjs efter`
+    (kör aldrig `fore`, det skriver över bilderna av den gamla grafiken). `SPRAK=de MATT=430x932` provar språk och storlek.
   - `js/spel.js` innehåller regler, guide, gäster, rum, personal, butik och rutor. `js/plattform.js` sköter köp, notiser,
     betygsfrågan och självuppdateringen. Språkfilerna ligger i `js/i18n/` (15 språk), och `tools/i18n-koll.mjs` kontrollerar dem.
 - **Ljud (`tools/ljud/`):** ACE-Step och Stable Audio körs via `D:/GamesProjects/ai-ljud` (`ht_start.cmd` i GPU-kön).

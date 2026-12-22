@@ -32,3 +32,12 @@
   Allt är under 30 %.
 - 21 dec 17:48: 1.0 (1) inskickad till App Review, id 4ab76025-8d2e-496f-bbfd-dd8237bcc2d2, AFTER_APPROVAL, 7 köp i samma
   inskick. Namnet behålls (hotellet står inte i NAMNVAL.md). TestFlight: IN_BETA_TESTING och Carl INSTALLED.
+
+## Omritningen 22 dec (rekommenderade val)
+- Trappan blev en gammaldags hiss med en korg som åker med gästen. Trappan gick inte att läsa som en trappa i den storleken.
+- Rummen har tre färgvarianter per nivå, så att våningarna inte ser likadana ut.
+- Eget typsnitt (Pix Resort, ur Pixelify Sans, OFL): 2, 3, 5, 6, 7, 9 och B, C, G, S, Z, c, j är omritade, eftersom «Dag 7» lästes
+  som «Dag 1» och $2.99 som $8.99.
+- Ny appikon: piccolon med receptionsklockan. Den syns i TestFlight nu och i App Store från 1.1.
+- 1.0 granskas, så det nya bygget är 1.0 (2) bara i TestFlight. Inskicket är orört.
+- Likhetskoll 22 dec: högst 18 % mot de andra spelen utan de gemensamma hjälpfilerna (gränsen är 30 %).

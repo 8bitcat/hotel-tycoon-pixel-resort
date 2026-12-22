@@ -28,7 +28,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port, fel = [];
   const br = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11'] });
-  for (const lang of SPRAK) {
+  const ett = async (lang) => {
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
     pg.on('pageerror', (e) => fel.push(`${lang}: ${e.message}`));
     await pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|hotel\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
@@ -43,7 +43,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
       const mapp = path.join(ROT, 'app', 'store', 'iap'); fs.mkdirSync(mapp, { recursive: true });
       await tryck(/^navbutik$/); await pg.waitForTimeout(500);
       await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
-      console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
+      console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); return;
     }
     const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
@@ -51,14 +51,16 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     // låt hotellet gå en stund så att bussen kommer, kön fylls och rummen får gäster
     await pg.waitForTimeout(14000); await stang();
     await bild(200);                                                          // 1 hotellet med gäster
-    await tryck(/^navbygg$/); await bild(300); await stang(); await pg.waitForTimeout(300);        // 2 byggmenyn
-    await tryck(/^navpersonal$/); await bild(300); await stang(); await pg.waitForTimeout(300);    // 3 personalen
+    await stang(); await pg.waitForTimeout(150); await tryck(/^navbygg$/); await bild(300); await stang(); await pg.waitForTimeout(300);        // 2 byggmenyn
+    await stang(); await pg.waitForTimeout(150); await tryck(/^navpersonal$/); await bild(300); await stang(); await pg.waitForTimeout(300);    // 3 personalen
     await ev(() => { window.SPEL.T.modal = 'gava'; window.SPEL.T.mscroll = 0; }); await bild(500); await stang();   // 4 dagens gåva
     await ev(() => { window.SPEL.T.modal = 'valkommen'; window.SPEL.T.mdata = { borta: 30600, fick: 18400, miste: 0, tak: 28800 }; }); await bild(600);   // 5 välkommen tillbaka
     console.log(`✓ ${lang}: ${n} bilder`);
     await pg.close();
-  }
-  await br.close(); srv.close();
+  };
+  // fem språk åt gången, så att alla 15 tar ungefär en minut
+  const kvar = [...SPRAK]; await Promise.all(Array.from({ length: 5 }, async () => { while (kvar.length) { const l = kvar.shift(); await ett(l).catch((e) => fel.push(`${l}: ${e.message}`)); } }));
+  await Promise.race([br.close(), new Promise((r) => setTimeout(r, 3000))]);
   if (fel.length) { console.log('FEL:\n' + [...new Set(fel)].join('\n')); process.exit(1); }
   process.exit(0);
 });
