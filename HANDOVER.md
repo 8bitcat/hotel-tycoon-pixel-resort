@@ -1,4 +1,4 @@
-# Hotel Tycoon: Pixel Resort – överlämning (22 dec 2026, efter omritningen)
+# Hotel Tycoon: Pixel Resort – överlämning (22 dec 2026, omritningen i TestFlight, 1.0 väntar på Apple)
 
 Bundle `io.eightbitcat.hoteltycoonpixelresort`, Apple ID 6850263794, repo `8bitcat/hotel-tycoon-pixel-resort` (publikt,
 Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/studio/fabrik/koncept/k-202612202030-1.json`
@@ -9,7 +9,7 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
   AFTER_APPROVAL. Alla 7 köpen (WAITING_FOR_REVIEW) ligger i samma inskick.
 - TestFlight: 1.0 (2) med omritningen är IN_BETA_TESTING, och Carl står som INSTALLED (22 dec kl. 20:35).
 - **Inget pågår.** Ingen vakt, ingen loop, inget bakgrundsskal, och inget jobb i byggkön eller i grafikkortets kö
-  (bygg:274/job-000353 är klart, gpu:89/job-000347 är klart).
+  (bygg:346/job-000435 är klart och omhändertaget).
 
 - **Omritningen är klar (22 dec)** och ligger i master (grenen `omritning`). Den är bara ute i TestFlight som 1.0 (2).
   Inskicket är orört: Apple granskar bygge 1 med den gamla grafiken. Före och efter:
@@ -27,17 +27,17 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
   3. `node asc/asc-testflight.mjs --bundle io.eightbitcat.hoteltycoonpixelresort`, `node asc/asc-app.mjs bygge`, sedan `skicka`.
   4. SendMessage till «App Store-läget» med det nya inskicks-id:t.
 - **Godkänd 1.0 – gör detta direkt, i den här ordningen:**
-  1. Skapa och skicka in **1.1** med den nya grafiken, den nya appikonen och de nya butiksbilderna (`asc/asc-ny-version.mjs`,
+  1. Självuppdateringen med omritningen, **före** 1.1 skickas in (den får inte gå ut medan en version granskas):
+     `node tools/slapp.mjs 1.0.1 "Ny grafik"`. Paketet är provbyggt 22 dec, men skriptet är inte kört och inget är släppt.
+     Det ska stoppa sig självt medan en version ligger hos Apple. Kontrollera efteråt att `version.json` och paketet svarar 200.
+  2. Skapa och skicka in **1.1** med den nya grafiken, den nya appikonen och de nya butiksbilderna (`asc/asc-ny-version.mjs`,
      nytt bygge med version 1.1 via byggkön). Bilderna finns i `app/store/skarmbilder/` (15 språk × 5). De visar julgranen:
-     kör om `node tools/storebilder.cjs alla` (knappt 2 minuter) om 1.1 skickas in efter julen.
-  2. Självuppdateringen: `tools/slapp.mjs` och `version.json` på Pages saknas. Gör dem (kopiera från ett systerspel), så att
-     1.0 får den nya grafiken utan att vänta på 1.1.
+     kör om `node tools/storebilder.cjs alla` (knappt 2 minuter) om 1.1 skickas in efter julen. Spelversionen i
+     `spel/js/config.js` ska vara 1.1.0, så att 1.1 inte hämtar ett äldre paket.
   3. Appen går ut av sig själv. Kontrollera att köpen är APPROVED (`node asc/asc-iap.mjs lista`), skriv en rad
   i BESLUT.md och kör `klart.mjs --typ slappt`.
 - **1.1 (senare):**
   - fler hotell (fjällen, öknen, isen), som rutan för femte stjärnan lovar;
-  - `tools/slapp.mjs` och `version.json` på Pages för självuppdateringen (filen saknas nu, och appen hoppar då tyst över
-    uppdateringen);
   - fler skärmbilder och ett PPO-test.
 
 ## Öppna frågor
