@@ -7,7 +7,7 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
 ## Läget nu
 - **1.0 (bygge 1) är inskickad till App Review**, id `4ab76025-8d2e-496f-bbfd-dd8237bcc2d2`, WAITING_FOR_REVIEW,
   AFTER_APPROVAL. Alla 7 köpen (WAITING_FOR_REVIEW) ligger i samma inskick.
-- TestFlight: bygge 1 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED.
+- TestFlight: 1.0 (2) med omritningen är IN_BETA_TESTING, och Carl står som INSTALLED (22 dec kl. 20:35).
 - **Inget pågår.** Ingen vakt, ingen loop, inget bakgrundsskal, och inget jobb i byggkön eller i grafikkortets kö
   (bygg:274/job-000353 är klart, gpu:89/job-000347 är klart).
 
