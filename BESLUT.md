@@ -45,3 +45,5 @@
 ## 23 dec
 - AI-ljudet är avstängt tills Carl har godkänt det. Inget godkännande finns nedskrivet. 1.0 (1), 1.0.1 och TestFlight 1.0 (2) hade det med.
 - Självuppdateringen utan AI-ljud får nummer 1.1.0, samma spelversion som i appversion 1.1.
+- Butiksbilderna till 1.1 är utan julgran, eftersom de ligger ute i flera månader.
+- 23 dec 10:10: 1.1 (3) inskickad, id eb37d9a4-dde9-4219-aa1b-4c47fec565c8, AFTER_APPROVAL. Inskickskoll 0 fel, likhetskoll högst 18 %.
