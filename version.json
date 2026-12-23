@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "title": "Ny grafik",
-  "zip": "app-paket/hotell-1.0.1.zip",
-  "sha256": "9f5d94a1b437910d8aded02171b179418a6b061c9af69b2bf914e8e44df908cb"
+  "version": "1.1.0",
+  "title": "Ljudet ändrat",
+  "zip": "app-paket/hotell-1.1.0.zip",
+  "sha256": "fc2c53f290e9f9e49f2c3aeeba16ae6131f77a46140f759684561624e0ddf3c9"
 }
