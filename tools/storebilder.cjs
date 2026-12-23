@@ -32,6 +32,8 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
     pg.on('pageerror', (e) => fel.push(`${lang}: ${e.message}`));
     await pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|hotel\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
+    // bilderna ligger ute i månader: ingen julgran, även när de tas i december
+    await pg.route(/\/js\/spel\.js/, (r) => { const k = fs.readFileSync(path.join(SPEL, 'js', 'spel.js'), 'utf8'), u = k.replace('new Date().getMonth() === 11', 'false'); if (u === k) fel.push('julvillkoret hittades inte'); return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: u }); });
     await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.clear(); localStorage.setItem('pixelresort.spar', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar());
     await pg.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}&notch=1${IAP ? '&testkop=1' : ''}`);
     await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });

@@ -58,3 +58,14 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/spel/support.html
 ```
 https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 ```
+
+**What's New** (max 4,000)
+```
+Cały hotel został narysowany na nowo, piksel po pikselu.
+
+• Nowi goście, nowy personel i nowe pokoje, w różnych kolorach na piętrach
+• Staroświecka winda, która jeździ z gośćmi
+• Nowe lobby, restauracja, basen, spa i taras na dachu
+• Cyfry i teksty, które łatwiej przeczytać
+• Nowa ikona z bagażowym
+```

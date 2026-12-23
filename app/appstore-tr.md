@@ -57,3 +57,14 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/spel/support.html
 ```
 https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 ```
+
+**What's New** (max 4,000)
+```
+Otelin tamamı piksel piksel yeniden çizildi.
+
+• Yeni misafirler, yeni personel ve katlarda farklı renklerde yeni odalar
+• Misafirlerle birlikte çıkan eski usul bir asansör
+• Yeni lobi, restoran, havuz, spa ve çatı terası
+• Daha kolay okunan sayılar ve yazılar
+• Belboylu yeni uygulama simgesi
+```

@@ -58,3 +58,14 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/spel/support.html
 ```
 https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 ```
+
+**What's New** (max 4,000)
+```
+Koko hotelli on piirretty uudelleen, pikseli pikseliltä.
+
+• Uudet vieraat, uusi henkilökunta ja uudet huoneet, eri värejä eri kerroksissa
+• Vanhanaikainen hissi, joka kulkee vieraiden mukana
+• Uusi aula, ravintola, uima-allas, kylpylä ja kattoterassi
+• Numerot ja tekstit ovat helpompia lukea
+• Uusi kuvake, jossa on hotellipoika
+```

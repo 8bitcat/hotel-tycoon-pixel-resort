@@ -1,7 +1,7 @@
 # Hotel Tycoon: Pixel Resort – the English App Store page (en-US, primary language)
 
 Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`.
-The 13 other languages (`app/appstore-<locale>.md`) are translated from this file. No **What's New** on 1.0.
+The 13 other languages (`app/appstore-<locale>.md`) are translated from this file.
 No price words (free, gratis …) anywhere in the metadata (APPLE-FEL.md).
 
 **Name** (max 30)
@@ -69,7 +69,7 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 ```
 1) No account or login. On first launch a short guide (7 steps) points at the real buttons and moves on only when the right thing is tapped: Next, the reception desk (check in the first guest), wait while the guest stays, tap the messy room to clean it, "Build" in the bottom bar, buy a new room (the first one is on the house), and Next. It can be skipped with "Skip guide" and opened again from the menu (top right) → "Show the guide again".
 
-2) How to play (portrait, one hand): guests arrive by bus and queue at the reception. Tap the reception to give the first guest a room; the guest walks up the stairs, stays a few seconds and pays when checking out. The room is then messy: tap it to clean it. The bottom bar has Build (new rooms, restaurant, pool, spa, roof terrace, room upgrades – paid with coins), Staff (receptionist, housekeepers, chef, bellhop – they work automatically) and Shop. The goal bar above the buttons shows what is needed for the next star; each star opens a new floor and new guest types.
+2) How to play (portrait, one hand): guests arrive by bus and queue at the reception. Tap the reception to give the first guest a room; the guest takes the elevator, stays a few seconds and pays when checking out. The room is then messy: tap it to clean it. The bottom bar has Build (new rooms, restaurant, pool, spa, roof terrace, room upgrades – paid with coins), Staff (receptionist, housekeepers, chef, bellhop – they work automatically) and Shop. The goal bar above the buttons shows what is needed for the next star; each star opens a new floor and new guest types.
 
 3) Purpose and audience: a calm building and management game about running a seaside hotel, for a general audience. No violence, no chat, no user generated content, no gambling, no loot boxes or random paid rewards, no ads.
 
@@ -78,4 +78,15 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 5) Notifications: the game asks with its own explanation first (after the guide), then Apple's prompt. Local notifications say when the till is full and when the VIP guest of the day arrives, at most twice a day and never at night. If allowed, the push token, language, time zone and the number of stars are sent to our own server hotel.8bitcat.io, which sends a reminder after 3, 7 and 14 days away and a note when a friend (added by a 6-digit code in the menu → Friends) is playing. No personal information. Can be turned off in the menu or in iOS Settings.
 
 6) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
+```
+
+**What's New** (max 4,000)
+```
+The whole hotel has been redrawn, pixel by pixel.
+
+• New guests, staff and rooms, with different colors on every floor
+• An old-fashioned elevator that rides along with your guests
+• A new lobby, restaurant, pool, spa and roof terrace
+• Numbers and text that are easier to read
+• A new app icon with the bellhop
 ```

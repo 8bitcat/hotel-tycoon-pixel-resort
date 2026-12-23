@@ -58,3 +58,14 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/spel/support.html
 ```
 https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 ```
+
+**What's New** (max 4,000)
+```
+O hotel inteiro foi redesenhado, pixel por pixel.
+
+• Novos hóspedes, nova equipe e novos quartos, com cores diferentes nos andares
+• Um elevador à moda antiga que acompanha os hóspedes
+• Novo saguão, restaurante, piscina, spa e terraço na cobertura
+• Números e textos mais fáceis de ler
+• Um novo ícone com o mensageiro
+```

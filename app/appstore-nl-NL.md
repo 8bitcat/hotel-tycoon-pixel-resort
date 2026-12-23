@@ -58,3 +58,14 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/spel/support.html
 ```
 https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 ```
+
+**What's New** (max 4,000)
+```
+Het hele hotel is opnieuw getekend, pixel voor pixel.
+
+• Nieuwe gasten, nieuw personeel en nieuwe kamers, met verschillende kleuren op de verdiepingen
+• Een ouderwetse lift die met de gasten meereist
+• Een nieuwe lobby, een nieuw restaurant, zwembad, spa en dakterras
+• Cijfers en teksten die makkelijker te lezen zijn
+• Een nieuw app-icoon met de piccolo
+```
