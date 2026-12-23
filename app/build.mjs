@@ -5,6 +5,7 @@
 //   node build.mjs       (körs av "npm run sync" och av ios-linux/bygg.sh steg 1)
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const APP = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(APP, '..'), SPEL = path.join(ROOT, 'spel'), WWW = path.join(APP, 'www');
@@ -46,6 +47,14 @@ const cdn = [];
   }
 })(path.join(WWW, 'js'));
 if (cdn.length) console.warn(`⚠ spelkoden hämtar från CDN (fungerar inte utan nät):\n  ${cdn.join('\n  ')}`);
+
+// Bara ljud som är incheckat i git följer med (OMRITNING.md: oincheckat ljud är inte godkänt). Annars stannar bygget.
+{
+  const git = new Set(execFileSync('git', ['ls-files', 'spel/audio'], { cwd: ROOT, encoding: 'utf8' }).split(/\r?\n/));
+  const extra = fs.readdirSync(path.join(WWW, 'audio'), { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+    .map((e) => path.relative(WWW, path.join(e.parentPath ?? e.path, e.name)).split(path.sep).join('/')).filter((f) => !git.has('spel/' + f));
+  if (extra.length) throw new Error(`ljud som inte är incheckat i git: ${extra.join(', ')}`);
+}
 
 const antal = (function n(d) { let k = 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) k += e.isDirectory() ? n(path.join(d, e.name)) : 1; return k; })(WWW);
 console.log(`✓ app/www byggd: ${antal} filer`);
