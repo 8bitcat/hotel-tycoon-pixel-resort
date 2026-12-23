@@ -37,7 +37,7 @@ BYG DIT HOTEL UD
 ET ROLIGT STED AT VENDE TILBAGE TIL
 De ansatte holder hotellet kørende, mens du er væk, en gave venter hver dag, og den næste stjerne er altid et mål tættere på. Korte stunder, én hånd, stående skærm.
 
-Håndtegnet pixelgrafik, en varm solnedgang ved havet og afslappet loungemusik.
+Håndtegnet pixelgrafik og en varm solnedgang ved havet.
 
 Ingen reklamer, ingen lootbokse og ingen sporing. Alle fem stjerner kan nås uden at betale. Valgfrie køb: Velkomsttasken, Gyldne Nøgle, Luksussuiten, Femstjernepakken, Drikkebøssen, Diamantpose og Diamantkisten.
 

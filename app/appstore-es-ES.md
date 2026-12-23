@@ -36,7 +36,7 @@ AMPLÍA TU HOTEL
 UN LUGAR TRANQUILO AL QUE VOLVER
 Tu personal mantiene el hotel en marcha mientras no estás, cada día te espera un regalo y la próxima estrella siempre está a un objetivo de distancia. Partidas cortas, con una mano y en vertical.
 
-Pixel art dibujado a mano, una cálida puesta de sol junto al mar y una relajante música lounge.
+Pixel art dibujado a mano y una cálida puesta de sol junto al mar.
 
 Sin anuncios, sin cajas de botín y sin rastreo. Las cinco estrellas se pueden conseguir sin pagar. Compras opcionales: Kit de bienvenida, Llave de Oro, Suite de lujo, Pack Cinco Estrellas, Propinas, Bolsa de diamantes y Cofre de diamantes.
 

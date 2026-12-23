@@ -37,7 +37,7 @@ RAKENNA HOTELLIASI
 RAUHALLINEN PAIKKA, JOHON PALATA
 Tiimisi pitää hotellin käynnissä, kun olet poissa, lahja odottaa joka päivä, ja seuraava tähti on aina yhden tavoitteen päässä. Lyhyitä pelihetkiä, yksi käsi, pystynäyttö.
 
-Käsin piirrettyä pikseligrafiikkaa, lämmin auringonlasku meren äärellä ja rento loungemusiikki.
+Käsin piirrettyä pikseligrafiikkaa ja lämmin auringonlasku meren äärellä.
 
 Ei mainoksia, ei arpalaatikoita eikä seurantaa. Kaikki viisi tähteä voi saavuttaa maksamatta. Valinnaiset ostot: Tervetulokassi, Kultainen avain, Luksussviitti, Viisitähtipaketti, Tippipurkki, Timanttipussi ja Timanttiarkku.
 

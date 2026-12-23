@@ -36,7 +36,7 @@ BESARKAN HOTEL KAMU
 TEMPAT YANG TENANG UNTUK KEMBALI
 Staf kamu menguruskan hotel semasa kamu tiada, hadiah menanti setiap hari dan bintang seterusnya sentiasa satu matlamat lebih dekat. Sesi pendek, sebelah tangan, skrin menegak.
 
-Seni piksel lukisan tangan, matahari terbenam yang hangat di tepi laut dan muzik lounge yang santai.
+Seni piksel lukisan tangan dan matahari terbenam yang hangat di tepi laut.
 
 Tiada iklan, tiada kotak rawak dan tiada penjejakan. Kesemua lima bintang boleh dicapai tanpa membayar. Pembelian pilihan: Beg Alu-aluan, Kunci Emas, Suite Mewah, Pek Lima Bintang, Balang Tip, Uncang Berlian dan Peti Berlian.
 

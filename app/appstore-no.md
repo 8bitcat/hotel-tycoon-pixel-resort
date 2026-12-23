@@ -37,7 +37,7 @@ BYGG UT HOTELLET DITT
 ET ROLIG STED Å KOMME TILBAKE TIL
 De ansatte holder hotellet i gang mens du er borte, en gave venter hver dag, og neste stjerne er alltid ett mål nærmere. Korte økter, én hånd, stående skjerm.
 
-Håndtegnet pikselgrafikk, en varm solnedgang ved havet og rolig loungemusikk.
+Håndtegnet pikselgrafikk og en varm solnedgang ved havet.
 
 Ingen reklame, ingen lootbokser og ingen sporing. Alle fem stjernene kan nås uten å betale. Valgfrie kjøp: Velkomstposen, Gullnøkkelen, Luksussuiten, Femstjernepakken, Tipskrukka, Diamantpungen og Diamantkisten.
 

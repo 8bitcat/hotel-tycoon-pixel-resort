@@ -36,7 +36,7 @@ BAU DEIN HOTEL AUS
 EIN RUHIGER ORT ZUM ZURÜCKKOMMEN
 Dein Personal hält das Hotel am Laufen, während du weg bist, jeden Tag wartet ein Geschenk, und der nächste Stern ist immer nur ein Ziel entfernt. Kurze Runden, eine Hand, Hochformat.
 
-Handgezeichnete Pixelgrafik, ein warmer Sonnenuntergang am Meer und entspannte Lounge-Musik.
+Handgezeichnete Pixelgrafik und ein warmer Sonnenuntergang am Meer.
 
 Keine Werbung, keine Lootboxen und kein Tracking. Alle fünf Sterne sind ohne Bezahlen erreichbar. Optionale Käufe: Willkommensset, Goldschlüssel, Luxussuite, Fünf-Sterne-Paket, Trinkgeld, Diamantbeutel und Diamantentruhe.
 

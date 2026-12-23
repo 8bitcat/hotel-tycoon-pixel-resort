@@ -38,7 +38,7 @@ BUILD UP YOUR HOTEL
 A CALM PLACE TO COME BACK TO
 Your staff keep the hotel running while you are away, a gift waits every day, and the next star is always one goal closer. Short sessions, one hand, portrait.
 
-Hand-drawn pixel art, a warm sunset by the sea and a relaxed lounge soundtrack.
+Hand-drawn pixel art and a warm sunset by the sea.
 
 No ads, no loot boxes and no tracking. All five stars can be reached without paying. Optional purchases: Welcome Bag, Golden Key, Luxury Suite, Five-Star Pack, Tip Jar, Diamond Pouch and Diamond Chest.
 

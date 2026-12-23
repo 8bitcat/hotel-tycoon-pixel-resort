@@ -37,7 +37,7 @@ BYGG UT DITT HOTELL
 ETT LUGNT STÄLLE ATT KOMMA TILLBAKA TILL
 Personalen sköter hotellet medan du är borta, en gåva väntar varje dag och nästa stjärna är alltid ett mål närmare. Korta stunder, en hand, stående skärm.
 
-Handritad pixelgrafik, en varm solnedgång vid havet och lugn loungemusik.
+Handritad pixelgrafik och en varm solnedgång vid havet.
 
 Ingen reklam, inga slumplådor och ingen spårning. Alla fem stjärnor går att nå utan att betala. Köp som går att välja till: Välkomstväskan, Guldnyckeln, Lyxsviten, Femstjärnepaketet, Dricksburken, Diamantpåsen och Diamantkistan.
 

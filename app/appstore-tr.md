@@ -36,7 +36,7 @@ OTELİNİ BÜYÜT
 DÖNMEK İÇİN HUZURLU BİR YER
 Sen yokken personelin oteli işletir, her gün bir hediye seni bekler ve bir sonraki yıldız her zaman bir hedef daha yakındır. Kısa oturumlar, tek el, dikey ekran.
 
-Elle çizilmiş piksel sanatı, deniz kenarında sıcak bir gün batımı ve rahatlatıcı lounge müzikleri.
+Elle çizilmiş piksel sanatı ve deniz kenarında sıcak bir gün batımı.
 
 Reklam yok, ganimet kutusu yok, takip yok. Beş yıldızın hepsine ödeme yapmadan ulaşılabilir. İsteğe bağlı satın almalar: Karşılama Seti, Altın Anahtar, Lüks Süit, Beş Yıldız Paketi, Bahşiş Kabı, Elmas Kesesi ve Elmas Sandığı.
 

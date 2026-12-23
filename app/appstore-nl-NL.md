@@ -37,7 +37,7 @@ BOUW JE HOTEL UIT
 EEN RUSTIGE PLEK OM NAAR TERUG TE KEREN
 Je team houdt het hotel draaiende terwijl je weg bent, elke dag wacht er een cadeau en de volgende ster is altijd één doel dichterbij. Korte sessies, met één hand, staand scherm.
 
-Met de hand getekende pixelart, een warme zonsondergang aan zee en een ontspannen loungesoundtrack.
+Met de hand getekende pixelart en een warme zonsondergang aan zee.
 
 Geen advertenties, geen lootboxen en geen tracking. Alle vijf sterren zijn te halen zonder te betalen. Optionele aankopen: Welkomstpakket, Gouden Sleutel, Luxe Suite, Vijfsterrenpakket, Fooienpot, Diamantzakje en Diamantkist.
 

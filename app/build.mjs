@@ -13,7 +13,9 @@ fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 
 // spelet: index.html och js/ måste finnas; audio/ och assets/ följer med när de finns
-for (const f of ['index.html', 'js', 'fonts', 'audio', 'assets']) {
+const AI_LJUD = /AI_LJUD = true/.test(fs.readFileSync(path.join(SPEL, 'js', 'config.js'), 'utf8'));   // Carls godkännande, se config.js
+if (!AI_LJUD) console.log('- audio/ lämnas utanför: AI-ljudet är inte godkänt av Carl (AI_LJUD i config.js)');
+for (const f of ['index.html', 'js', 'fonts', ...(AI_LJUD ? ['audio'] : []), 'assets']) {
   if (!fs.existsSync(path.join(SPEL, f))) { if (f === 'audio' || f === 'assets') { console.warn(`⚠ spel/${f} saknas än – hoppas över`); continue; } throw new Error(`saknas i spelet: spel/${f}`); }
   fs.cpSync(path.join(SPEL, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$|CREDITS\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) });
 }
@@ -49,7 +51,7 @@ const cdn = [];
 if (cdn.length) console.warn(`⚠ spelkoden hämtar från CDN (fungerar inte utan nät):\n  ${cdn.join('\n  ')}`);
 
 // Bara ljud som är incheckat i git följer med (OMRITNING.md: oincheckat ljud är inte godkänt). Annars stannar bygget.
-{
+if (fs.existsSync(path.join(WWW, 'audio'))) {
   const git = new Set(execFileSync('git', ['ls-files', 'spel/audio'], { cwd: ROOT, encoding: 'utf8' }).split(/\r?\n/));
   const extra = fs.readdirSync(path.join(WWW, 'audio'), { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
     .map((e) => path.relative(WWW, path.join(e.parentPath ?? e.path, e.name)).split(path.sep).join('/')).filter((f) => !git.has('spel/' + f));

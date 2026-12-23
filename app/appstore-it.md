@@ -36,7 +36,7 @@ AMPLIA IL TUO HOTEL
 UN POSTO TRANQUILLO IN CUI TORNARE
 Il tuo staff manda avanti l'hotel mentre sei via, ogni giorno ti aspetta un regalo e la prossima stella è sempre a un obiettivo di distanza. Sessioni brevi, una mano sola, in verticale.
 
-Pixel art disegnata a mano, un caldo tramonto sul mare e una rilassante musica lounge.
+Pixel art disegnata a mano e un caldo tramonto sul mare.
 
 Niente pubblicità, niente loot box e nessun tracciamento. Tutte e cinque le stelle si possono raggiungere senza pagare. Acquisti facoltativi: Kit di benvenuto, Chiave d'oro, Suite di lusso, Pack Cinque Stelle, Mance, Borsa di diamanti e Scrigno di diamanti.
 

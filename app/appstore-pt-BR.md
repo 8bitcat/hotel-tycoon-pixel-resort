@@ -37,7 +37,7 @@ AMPLIE O SEU HOTEL
 UM LUGAR TRANQUILO PARA VOLTAR
 Sua equipe mantém o hotel funcionando enquanto você está fora, um mimo espera por você todo dia e a próxima estrela está sempre a um objetivo de distância. Partidas curtas, com uma mão só, na vertical.
 
-Pixel art desenhada à mão, um pôr do sol dourado à beira-mar e uma trilha sonora lounge relaxante.
+Pixel art desenhada à mão e um pôr do sol dourado à beira-mar.
 
 Sem anúncios, sem caixas de recompensa aleatória e sem rastreamento. Dá para chegar às cinco estrelas sem pagar nada. Compras opcionais: Kit Boas-Vindas, Chave Dourada, Suíte de Luxo, Pacote 5 Estrelas, Gorjetas, Saco de Diamantes e Baú de Diamantes.
 

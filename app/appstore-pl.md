@@ -37,7 +37,7 @@ ROZBUDUJ SWÓJ HOTEL
 SPOKOJNE MIEJSCE, DO KTÓREGO SIĘ WRACA
 Personel prowadzi hotel, gdy cię nie ma, codziennie czeka prezent, a następna gwiazdka jest zawsze o jeden cel bliżej. Krótkie sesje, jedna ręka, pionowy ekran.
 
-Ręcznie rysowana grafika pikselowa, ciepły zachód słońca nad morzem i relaksująca muzyka lounge.
+Ręcznie rysowana grafika pikselowa i ciepły zachód słońca nad morzem.
 
 Bez reklam, bez skrzynek z losowymi nagrodami i bez śledzenia. Wszystkie pięć gwiazdek można zdobyć bez płacenia. Opcjonalne zakupy: Torba Powitalna, Złoty Klucz, Apartament Lux, Pakiet 5 Gwiazdek, Skarbonka, Mieszek Diamentów i Skrzynia Diamentów.
 

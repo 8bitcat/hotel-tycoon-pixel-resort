@@ -36,7 +36,7 @@ AGRANDIS TON HÔTEL
 UN ENDROIT PAISIBLE OÙ REVENIR
 Ton équipe fait tourner l'hôtel pendant ton absence, un cadeau t'attend chaque jour et la prochaine étoile n'est jamais qu'à un objectif de toi. Parties courtes, à une main, en mode portrait.
 
-Pixel art dessiné à la main, un chaud coucher de soleil sur la mer et une musique lounge apaisante.
+Pixel art dessiné à la main et un chaud coucher de soleil sur la mer.
 
 Pas de publicité, pas de coffres à butin et aucun pistage. Les cinq étoiles peuvent toutes être atteintes sans rien payer. Achats facultatifs : Sac de bienvenue, Clé d'or, Suite de luxe, Pack Cinq Étoiles, Pourboires, Bourse de diamants et Coffre de diamants.
 

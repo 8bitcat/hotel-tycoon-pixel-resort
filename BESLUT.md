@@ -41,3 +41,7 @@
 - Ny appikon: piccolon med receptionsklockan. Den syns i TestFlight nu och i App Store från 1.1.
 - 1.0 granskas, så det nya bygget är 1.0 (2) bara i TestFlight. Inskicket är orört.
 - Likhetskoll 22 dec: högst 18 % mot de andra spelen utan de gemensamma hjälpfilerna (gränsen är 30 %).
+
+## 23 dec
+- AI-ljudet är avstängt tills Carl har godkänt det. Inget godkännande finns nedskrivet. 1.0 (1), 1.0.1 och TestFlight 1.0 (2) hade det med.
+- Självuppdateringen utan AI-ljud får nummer 1.1.0, samma spelversion som i appversion 1.1.

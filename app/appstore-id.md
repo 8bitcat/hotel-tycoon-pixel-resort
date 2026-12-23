@@ -36,7 +36,7 @@ KEMBANGKAN HOTELMU
 TEMPAT TENANG UNTUK KEMBALI
 Stafmu menjalankan hotel saat kamu pergi, hadiah menanti setiap hari, dan bintang berikutnya selalu satu target lebih dekat. Sesi singkat, satu tangan, layar tegak.
 
-Seni piksel gambar tangan, matahari terbenam yang hangat di tepi laut, dan musik lounge yang santai.
+Seni piksel gambar tangan dan matahari terbenam yang hangat di tepi laut.
 
 Tanpa iklan, tanpa loot box, dan tanpa pelacakan. Kelima bintang bisa diraih tanpa membayar. Pembelian opsional: Tas Sambutan, Kunci Emas, Suite Mewah, Paket Bintang Lima, Toples Tip, Kantong Berlian, dan Peti Berlian.
 

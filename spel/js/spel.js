@@ -7,7 +7,7 @@ import * as G from './grafik.js';
 import * as FIG from './gast.js';
 import { ljud, ljudStart, musik, installning, satt as sattLjud } from './ljud.js';
 import * as PF from './plattform.js';
-import { VERSION } from './config.js';
+import { VERSION, AI_LJUD } from './config.js';
 
 const cv = document.getElementById('spel'), g = cv.getContext('2d');
 const GEO = G.GEO;
@@ -851,7 +851,7 @@ function mMeny(){
   ruta(L(['Menu', 'Meny']), 640);
   const inst = installning(), rader = [];
   const vxl = (ikon, t, pa, fn, id) => (x, y, w) => rad(x, y, w, ikon, t, '', pa ? L(['On', 'På']) : L(['Off', 'Av']), fn, { farg: pa ? 'gron' : 'gra', id, h: 52, kbw: 80 });
-  rader.push(vxl('musik', L(['Music', 'Musik']), inst.musik, () => { sattLjud('musik', !inst.musik); if(inst.musik) musik('lounge', true); }, 'mmusik'));
+  if(AI_LJUD) rader.push(vxl('musik', L(['Music', 'Musik']), inst.musik, () => { sattLjud('musik', !inst.musik); if(inst.musik) musik('lounge', true); }, 'mmusik'));
   rader.push(vxl('ljud', L(['Sounds', 'Ljud']), inst.effekter, () => sattLjud('effekter', !inst.effekter), 'mljud'));
   rader.push(vxl('notis', L(['Notifications', 'Notiser']), PF.notisPa(), () => PF.satNotis(!PF.notisPa()), 'mnotis'));
   rader.push((x, y, w) => rad(x, y, w, 'sprak', L(['Language', 'Språk']), '', langName(), () => { T.modal = 'sprak'; T.mscroll = 0; }, { farg: 'tra', h: 52, kbw: 120, id: 'msprak' }));

@@ -15,6 +15,13 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
   Inskicket är orört: Apple granskar bygge 1 med den gamla grafiken. Före och efter:
   https://kingensdator.taildec823.ts.net/rapport/hotel-tycoon-pixel-resort-omritning/
 
+## AI-ljudet väntar på Carl
+- Musiken (`spel/audio/music/lounge.m4a`) och de 13 effekterna är gjorda med AI, och Carl har inte godkänt dem. De är avstängda
+  från och med självuppdatering och appversion 1.1: spelet använder syntljuden och har ingen musik.
+- Filerna ligger kvar i repot. När Carl har sagt ja: skriv det i BESLUT.md, sätt `AI_LJUD = true` i `spel/js/config.js`,
+  släpp en ny version och lägg tillbaka musikraden i butikstexterna (se git-historiken för `app/appstore*.md`).
+- Ljudet gick ut utan godkännande i App Store 1.0 (1), i självuppdatering 1.0.1 (23 dec) och i TestFlight 1.0 (2).
+
 ## Vad som väntar och på vad
 - **Apple:** granskningen av 1.0 och de 7 köpen. Tornet väcker sessionen när läget ändras.
 
