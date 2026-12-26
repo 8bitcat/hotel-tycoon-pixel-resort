@@ -19,8 +19,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
   let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, LANG + '-' + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
   const kn = () => p.evaluate(() => window.SPEL.kn());
-  const tryck = async (re, vant = 250) => {
-    const k = (await kn()).find(k => re.test(k.id || ''));
+  const tryck = async (re, vant = 400) => {
+    await p.waitForTimeout(320); const k = (await kn()).find(k => re.test(k.id || ''));
     if(!k){ fel.push(`hittar ingen tryckyta ${re} (finns: ${(await kn()).map(k => k.id).join(', ')})`); return false; }
     await p.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await p.waitForTimeout(vant); return true;
   };

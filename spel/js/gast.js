@@ -145,6 +145,7 @@ function bygg(L, anim, dir, fi){
 }
 
 const CACHE = new Map();
+export const tomCache = () => CACHE.clear();
 const RUTOR = { walk: 8, wave: 12, pet: 4, sleep: 1, idle: 30 };
 export function rita(g, L, anim, dir, fi, x, y){
   if(anim === 'sleep') dir = 0; fi = ((fi % RUTOR[anim]) + RUTOR[anim]) % RUTOR[anim];

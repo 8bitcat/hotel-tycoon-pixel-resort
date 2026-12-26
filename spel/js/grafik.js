@@ -8,6 +8,7 @@ export function bild(key, w, h, rita, kontur = true){
   let c = CACHE.get(key); if(c) return c;
   const P = A.Pix(w, h); rita(P); if(kontur) P.kontur(); c = P.canvas(); CACHE.set(key, c); return c;
 }
+export const tomCache = () => CACHE.clear();   // alla bilder ritas om (spel.js: när telefonen tömt grafikminnet)
 export const TEAL = [0x9ee0d4, 0x5cc0b4, 0x3fa7a0, 0x2a7a7a, 0x1e5658];
 const VINROD = [0xe88a8a, 0xc04a52, 0x8c2e40, 0x5e1e30], MARIN = [0x8aa0d8, 0x4c64a8, 0x344880, 0x22305c], SMARAGD = [0x88d0a0, 0x3e9468, 0x286c4c, 0x1a4a38];
 const GULD = PAL.gul, VIT = [0xfffaf0, 0xf6ead4, 0xdcc8a8, 0xb49c80], MORK = 0x2a1c1e, ROSA = [0xffd0d8, 0xf49cb0, 0xcc6c88, 0x944860], LOV = [0xb4dc62, 0x7cb848, 0x54943c, 0x38702f];
@@ -65,7 +66,7 @@ function text5(P, s, x, y, c, c2){
 export const GEO = {
   BX: 4, BB: 152, IN0: 7, IN1: 153, TRAPP: 7, TRAPPB: 14, SLOT: [23, 67, 111], SB: 42,
   LOBBY: 46, VAN: 42, BJALK: 3, TAK: 20, SKYLT: 18, TERR: 40,
-  DORR: 150, KO0: 64, KOSTEG: 11,
+  DORR: 150, KO0: 64, KOSTEG: 13,
 };
 export const vaningBotten = (k) => k === 0 ? 0 : -GEO.LOBBY - (k - 1) * GEO.VAN;
 export const vaningTopp = (k) => k === 0 ? -GEO.LOBBY : vaningBotten(k) - GEO.VAN;
@@ -116,6 +117,12 @@ export function himmel(w, h){
     for(let x = 2; x < w; x += 14){ P.rect(x, mark + 10, 8, 1, 0xfff0cc); P.rect(x, mark + 11, 8, 1, 0xdcc8a8); }
   }, false);
 }
+
+// det som rör sig: moln, måsar och månen, och dammet när något byggs
+export const molnbit = (s = 0) => bild('molnbit' + s, 60, 22, (P) => moln(P, 30, 15, s, rnd(3 + s)), false);
+export const mas = (fi = 0) => bild('mas' + fi, 9, 5, (P) => { const c = 0x6c5c6c, u = fi ? 1 : 3; P.px(4, 2, c); P.px(3, fi ? 1 : 2, c); P.px(5, fi ? 1 : 2, c); P.px(2, u - (fi ? 0 : 1), c); P.px(6, u - (fi ? 0 : 1), c); P.px(1, fi ? 0 : 3, c); P.px(7, fi ? 0 : 3, c); P.px(4, 3, 0xfff8ec); }, false);
+export const mane = () => bild('mane', 24, 24, (P) => { P.ellips(12, 12, 10, 10, 0xb8b0d8); P.ellips(12, 12, 8, 8, 0xf6ead4); P.ellips(11, 11, 7, 7, 0xfff8ec); P.rect(8, 8, 3, 2, 0xe4d4c0); P.rect(14, 12, 2, 2, 0xe4d4c0); P.rect(9, 15, 4, 1, 0xe4d4c0); }, false);
+export const damm = (i = 0) => bild('damm' + i, 12, 12, (P) => { const r = 3 + i; P.ellips(6, 6, r, r, 0xdcc8a8); P.ellips(5, 5, r - 1, r - 1, 0xf6ead4); P.rect(4, 3, 2, 1, 0xfffaf0); }, false);
 
 // ---------- palm, hållplats, dörr och blomlådor ----------
 export const palm = (v = 0) => bild('palm' + v, 34, 48, (P) => {

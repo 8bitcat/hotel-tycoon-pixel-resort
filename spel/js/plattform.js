@@ -16,6 +16,9 @@ export const DAG = 864e5;
 export function startaStats(befintlig){ try { st8()?.start(STATS_APP, { version: VERSION, befintlig }); } catch { /* ok */ } }
 export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 
+// köp för spelets egna mynt och diamanter (aldrig intäkt)
+export const spelkop = (sku, antal, valuta) => { try { st8()?.spelkop?.(sku, antal, valuta); } catch { /* ok */ } };
+
 // ---------- köpen (StoreKit 2 via @capgo/native-purchases) ----------
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.hoteltycoonpixelresort.<nyckel>).
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
@@ -126,6 +129,7 @@ export function flerSpel(){
   return fler || RESERV.map(g => ({ id: g.id, namn: g[LANG] || g.en, ikon: '', url: storeUrl(g.id) }));
 }
 const IKONER = {};
+export const tomIkoner = () => { for(const k in IKONER) delete IKONER[k]; };
 export function flerIkon(a, px = 22){
   if(IKONER[a.id] !== undefined) return IKONER[a.id];
   IKONER[a.id] = null; if(!a.ikon) return (IKONER[a.id] = false);
@@ -149,7 +153,7 @@ const LN = () => plug('LocalNotifications') || (TESTN ? { checkPermissions: asyn
 const PN = () => plug('PushNotifications');
 const N = (() => { try { return { fragad: false, token: '', timme: 18, ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch { return { fragad: false, token: '', timme: 18 }; } })();
 const sparaN = () => { try { localStorage.setItem(NK, JSON.stringify(N)); } catch { /* ok */ } };
-const IDS = { kassa: 601, vip: 602, gava: 603, tre: 604, sju: 605 };
+const IDS = { kassa: 601, vip: 602, gava: 603, tre: 604, sju: 605, bygg: 606, bygg2: 607 };
 const tillat = (ms) => { const d = new Date(ms); if(d.getHours() >= 21){ d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if(d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); };
 const kl = (dagar, t, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(t, m, 0, 0); return d.getTime(); };
 let lage = () => ({});
@@ -157,6 +161,7 @@ let lage = () => ({});
 export function notisPlan(t = Date.now()){
   const s = lage(), ut = [], tim = Math.min(20, Math.max(9, N.timme | 0));
   if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till at {0} is full. Your guests have paid while you were away!', 'Kassan på {0} är full. Gästerna har betalat medan du var borta!'], s.hotell) });
+  (s.byggen || []).filter(b => b.t > t + 20e3).sort((a, b) => a.t - b.t).slice(0, 2).forEach((b, i) => ut.push({ id: i ? IDS.bygg2 : IDS.bygg, prio: 0, t: b.t, body: L(['{0} is open at {1}! The guests are already on their way.', '{0} har öppnat på {1}! Gästerna är redan på väg.'], b.namn, s.hotell) }));
   ut.push({ id: IDS.vip, prio: 1, t: kl(1, tim, 5), body: L(['Today\'s VIP guest is waiting at the reception and wants a sea view.', 'Dagens VIP-gäst står i receptionen och vill ha havsutsikt.']) });
   ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['A gift from the hotel guide is waiting for you at {0}.', 'En gåva från hotellguiden väntar på dig på {0}.'], s.hotell) });
   const server = !!(N.token && !N.av);

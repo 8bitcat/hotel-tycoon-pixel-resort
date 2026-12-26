@@ -64,3 +64,12 @@
 - Balansen mätt om på 1.1.2: `krav.mjs` svarar I BALANS, 20 av 20 mål. `kalla` i balansagenten pekar nu på det här repot i stället för grenen `_balans`.
 - Störst: 5 av 10 telefoner har aldrig checkat in en gäst («Hoppa över» ger ingen ledtråd), och rum 6–12 ger nästan inga fler gäster (bussen är gränsen).
 - Carl 17 dec: «genomför allt den kommer fram till». Alla förslag byggs utan att vänta på kryss.
+
+## 26 dec – 1.1.3, första omgången ur rapporten (självuppdatering)
+- u1 vägvisaren, u2 fliken Rummen med «köp alla detaljer», u3 rummet som stor bild, u4 kön, u5 «Du saknar …», u6 alla mål i målraden och ord på ikonerna,
+  u7 sifferplattan, u8 fliken Mynt, u9 notisfrågan vid första bygget och notisen när det öppnat, u10 stora belöningar, u11 bilderna ritas om när grafikminnet tömts.
+- m1 önskningarna, m3 tips om städaren och Rut. a1 mynten flyger, a2 bygget på plats, a3 våningen byggs, a4 rutor glider (0,3 s spärr), a6 gästerna i huset, a7 himlen och natten.
+- p1 mätningen (guide_steg_N, guide_hoppad, pengar_racker_inte, spelkop), p2 och p3 innehållet i paketen som bilder.
+- «coins» och «diamonds» var engelska på 13 språk. Rättat i texter.mjs.
+- Inga priser, tider eller belöningar ändrade. Mätt ändå: 19 av 20 mål. «Något nytt varje dag i 14 dagar» gav 13 av 14 (slumpen: tre omgångar gav 12, 13 och 14).
+  Uppdragen och Gästboken i nästa omgång ger något nytt varje dag.

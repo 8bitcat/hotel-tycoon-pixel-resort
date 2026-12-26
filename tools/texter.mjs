@@ -8,7 +8,7 @@ for (const f of FILER) {
   const s = fs.readFileSync(`${DIR}/${f}`, 'utf8');
   for (const m of s.matchAll(RE)) {
     const en = m[1].replace(/\\'/g, "'"), sv = m[2].replace(/\\'/g, "'");
-    if (/^[a-z0-9_]+$/.test(en) && /^[a-z0-9_]+$/.test(sv)) continue;   // id-par (ritordning m.m.), ingen text
+    if (/^[a-z0-9_]+$/.test(en) && /^[a-z0-9_]+$/.test(sv) && !['coins', 'diamonds', 'floor'].includes(en)) continue;   // id-par (ritordning m.m.), ingen text
     ut[en] = sv;
   }
 }
