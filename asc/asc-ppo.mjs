@@ -250,6 +250,15 @@ async function starta() {
 }
 
 const [cmd = 'lage', a1] = process.argv.slice(2).filter((x) => !x.startsWith('--'));
-const K = { lage, skapa, bilder: () => bilder(a1), promo, skicka, starta };
+// Drar tillbaka testets eget inskick (aldrig ett inskick med en appversion), t.ex. när en händelse med datum behöver platsen: Apple tillåter två inskick samtidigt.
+async function angra() {
+  for (const s of (await alla(`/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&limit=50`)).filter((x) => x.attributes.state === 'WAITING_FOR_REVIEW')) {
+    const d = await alla(`/v1/reviewSubmissions/${s.id}/items?include=appStoreVersion,appStoreVersionExperimentV2&limit=50`);
+    if (d.length !== 1 || !d[0].relationships?.appStoreVersionExperimentV2?.data) { console.log(`- ${s.id}: inte bildtestets inskick, rörs inte`); continue; }
+    const r = await call('PATCH', `/v1/reviewSubmissions/${s.id}`, { data: { type: 'reviewSubmissions', id: s.id, attributes: { canceled: true } } });
+    console.log(`✓ ${s.id} ${r.data.attributes.state}`);
+  }
+}
+const K = { angra, lage, skapa, bilder: () => bilder(a1), promo, skicka, starta };
 if (!K[cmd]) { console.error(`okänt kommando ${cmd}: ${Object.keys(K).join(' | ')}`); process.exit(1); }
 await K[cmd]();

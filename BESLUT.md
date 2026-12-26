@@ -99,3 +99,10 @@
 - Mätt från en sparfil där Solgläntan är klar: «I BALANS: Hotel Tycoon: Fjällstugan (hotell två) – 20 av 20 mål klaras (mätt 2026-12-26 05:52 UTC)».
 - Solgläntan med samma kod: «I BALANS: Hotel Tycoon: Pixel Resort – 20 av 20 mål klaras (mätt 2026-12-26 05:52 UTC)».
 - Mätningen körs med `node agent.mjs hoteltycoonfjall --fron 3` i balansagenten.
+
+## 26 dec – 1.2 (4) inskickad till App Review
+- Inskick 22c49c8e-2bee-4571-bb55-421a2b63abe8, AFTER_APPROVAL. Med: Game Center (topplistor och prestationer, 180 bilder på 15 språk) och framhävda köp för Femstjärnepaketet, Guldnyckeln och Välkomstväskan. Priserna är orörda.
+- Avbockat före inskick: köpkollen, likhetskollen (högst 17 %, gränsen är 30), 75 av 75 butiksbilder klara, bygget VALID och i TestFlight, inga kraschrapporter. Inget riktigt testköp i TestFlight är gjort ännu.
+- Nyårshändelsen (31 dec–4 jan) ligger i ett eget inskick, 66db50c2-125b-430e-a9aa-04c9c30fff8b, så att ett avslag på den inte håller kvar versionen. Risken är 2.3.13: strandfesten återkommer varje helg.
+- Bildtestet (p4, 50 % av besökarna) är klart men inte inskickat: Apple tillåter två inskick samtidigt. När ett av dem är klart: `node asc/asc-ppo.mjs skicka`, och efter godkännandet `starta`.
+- 1.2.1 med Fjällstugan släpptes som självuppdatering strax före inskicket. Bygge 4 hämtar den själv. Inga fler självuppdateringar förrän 1.2 är godkänd.
