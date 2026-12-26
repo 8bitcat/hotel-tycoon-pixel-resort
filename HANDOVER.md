@@ -1,22 +1,21 @@
-# Hotel Tycoon: Pixel Resort – överlämning (23 dec 2026, 1.1 inskickad)
+# Hotel Tycoon: Pixel Resort – överlämning (26 dec 2026, 1.2 inskickad)
 
 Bundle `io.eightbitcat.hoteltycoonpixelresort`, Apple ID 6850263794, repo `8bitcat/hotel-tycoon-pixel-resort` (publikt,
 Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/studio/fabrik/koncept/k-202612202030-1.json`
 (fas «inskickad»).
 
 ## Läget nu
-- **1.0 är ute i App Store** med alla 7 köp godkända.
-- **Självuppdatering 1.1.0 är ute** (23 dec): den nya grafiken, utan AI-ljud. Den ersatte 1.0.1 från samma morgon.
-- **1.1 (bygge 3) är inskickad**, id `eb37d9a4-dde9-4219-aa1b-4c47fec565c8`, WAITING_FOR_REVIEW, AFTER_APPROVAL. Ny appikon,
-  nya butiksbilder (bytta 23 dec) och nyhetstexter på 15 språk. Inga köp är ändrade. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
-- Före och efter: https://kingensdator.taildec823.ts.net/rapport/hotel-tycoon-pixel-resort-omritning/
-- **Inget pågår.** Inget jobb i köerna och inget bakgrundsskal.
+- **1.1 är ute i App Store.** Självuppdatering **1.2.1** är ute (26 dec), med Fjällstugan (hotell två).
+- **1.2 (bygge 4) är inskickad**, id `22c49c8e-2bee-4571-bb55-421a2b63abe8`, AFTER_APPROVAL: Game Center och tre framhävda köp.
+- **Nyårshändelsen** är inskickad för sig, id `66db50c2-125b-430e-a9aa-04c9c30fff8b`.
+- **Rapporten: 31 av 33 förslag klara.** Kvar är bildtestet (p4) och besök hos en kompis (s6), se nedan.
+- Ingen självuppdatering medan 1.2 granskas. Nya ändringar byggs till TestFlight som bygge 5.
 
-## Balansen (grenen `balans`, C:/GamesProjects/_balans/hoteltycoonpixelresort)
-- Klar och provad, inte släppt. Släpps som självuppdatering 1.1.1 när 1.1 är godkänd, från den mappen:
-  `node tools/slapp.mjs 1.1.1 "Ny balans"` och sedan `bash tools/push.sh origin HEAD:master`.
-  Det första kommandot pushar grenen `balans` och taggen, det andra uppdaterar Pages.
-- Siffrorna: `spel/js/balans.js`. Prov: `adaptrar/hoteltycoonpixelresort-sparfil.mjs` och `-spela.mjs` i balansagenten.
+## Balansen
+- Siffrorna: `spel/js/balans.js` (Solgläntan = `NYA`, Fjällstugan = `FJALL`). Båda I BALANS, 20 av 20 mål (26 dec).
+- Mät i `C:/GamesProjects/balansagenten`: kopiera `spel/js` till `kopior/hoteltycoonpixelresort-balans/js` och `kopior/hoteltycoonfjall/js`,
+  ta bort de gamla mätfilerna för kopian i `ut/hoteltycoonpixelresort/`, kör `node agent.mjs hoteltycoonpixelresort --fron 3` och `node agent.mjs hoteltycoonfjall --fron 3`.
+  Fälla: kraschar spelet vid start sätter agenten betyg på de gamla mätfilerna.
 
 ## AI-ljudet väntar på Carl
 - Musiken (`spel/audio/music/lounge.m4a`) och de 13 effekterna är gjorda med AI, och Carl har inte godkänt dem. De är avstängda
@@ -26,7 +25,8 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
 - Ljudet gick ut utan godkännande i App Store 1.0 (1), i självuppdatering 1.0.1 (23 dec) och i TestFlight 1.0 (2).
 
 ## Vad som väntar och på vad
-- **Apple:** granskningen av 1.1. Tornet väcker sessionen när läget ändras.
+- **Apple:** granskningen av 1.2 och nyårshändelsen. När en av dem är klar: `node asc/asc-ppo.mjs skicka` (bildtestet), och `starta` när det är godkänt.
+- **Carl:** ja till att uppdatera kompisservern (`bash tools/server-deploy.sh`). Sedan `node server/test.mjs`, `BESOK_PA = true` i config.js och ny självuppdatering.
 - **Carl:** beslut om AI-ljudet.
 
 ## Nästa steg när du väcks
