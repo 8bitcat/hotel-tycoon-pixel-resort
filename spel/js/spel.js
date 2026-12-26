@@ -7,6 +7,7 @@ import * as G from './grafik.js';
 import * as FIG from './gast.js';
 import { ljud, ljudStart, musik, installning, satt as sattLjud } from './ljud.js';
 import * as PF from './plattform.js';
+import * as GC from './gamecenter.js';
 import { VERSION, AI_LJUD, BESOK_PA } from './config.js';
 import { regler, vistelse, STAD, UPPDRAG, BOK_DIA, FEST, KOMPIS, DETALJ_PLUS, detaljTak, detaljPris, rumFaktor, ANL_MIN, UTB, UTB_BONUS, hoppPris, BORTA_MIN, BORTA_TAK } from './balans.js';
 
@@ -255,7 +256,7 @@ function checkaIn(av = 'du'){
   ljud('pling');
   if(!S.forsta.incheck){ S.forsta.incheck = 1; PF.h('forsta_incheckning'); }
   if(gs.uppfylld){ flyt(gs.x, -30, '', '#ff9a84', 'hjarta'); ljud('hjarta'); }
-  S.gaster++; if(!S.gIdag || S.gIdag.d !== dagNyckel()) S.gIdag = { d: dagNyckel(), n: 0 }; S.gIdag.n++; raknaUppdrag('gaster');
+  S.gaster++; if(!S.gIdag || S.gIdag.d !== dagNyckel()) S.gIdag = { d: dagNyckel(), n: 0 }; S.gIdag.n++; raknaUppdrag('gaster'); if(S.gVecka?.v !== GC.vecka()) S.gVecka = { v: GC.vecka(), n: 0 }; S.gVecka.n++;
   if(S.guide.steg === 1 && !S.guide.klar) guideNasta();
   return true;
 }
@@ -740,7 +741,7 @@ function ritaScen(){
     if(f.text) txt(f.text, x, y, { size: 16, bold: true, farg: f.farg, kant: '#2a1c1e' }); g.globalAlpha = 1; }
 }
 // klockan styr ljuset: skymning 18–20, natt 20–6
-const timme = () => Q.has('timme') ? +Q.get('timme') : new Date().getHours();
+const timme = () => T.skymning ? 19 : Q.has('timme') ? +Q.get('timme') : new Date().getHours();
 const natt = () => { const h = timme(); return h >= 20 || h < 6 ? 2 : h >= 18 ? 1 : 0; };
 function ritaHimmel(hh){
   const n = natt(), t = T.t, yT = sy(-(hh - 16)), yHav = sy(-32);
@@ -1113,6 +1114,7 @@ function mMeny(){
   rader.push(vxl('notis', L(['Notifications', 'Notiser']), PF.notisPa(), () => PF.satNotis(!PF.notisPa()), 'mnotis'));
   rader.push((x, y, w) => rad(x, y, w, 'sprak', L(['Language', 'Språk']), '', langName(), () => { T.modal = 'sprak'; T.mscroll = 0; }, { farg: 'tra', h: 52, kbw: 120, id: 'msprak' }));
   rader.push((x, y, w) => rad(x, y, w, 'kompis', L(['Friends', 'Kompisar']), '', '›', () => { T.modal = 'kompisar'; T.mscroll = 0; PF.vanner?.lista?.(); }, { farg: 'tra', h: 52, kbw: 60, id: 'mkomp' }));
+  if(GC.finns()) rader.push((x, y, w) => rad(x, y, w, 'kronor', 'Game Center', '', '›', () => { GC.visa(); PF.h('gamecenter'); }, { farg: 'tra', h: 52, kbw: 60, id: 'mgc' }));
   rader.push((x, y, w) => rad(x, y, w, 'spel', L(['More games from 8bitcat', 'Fler spel från 8bitcat']), '', '›', () => { T.modal = 'fler'; T.mscroll = 0; }, { farg: 'tra', h: 52, kbw: 60, id: 'mfler' }));
   rader.push((x, y, w) => rad(x, y, w, 'dela', L(['Invite a friend', 'Bjud in en vän']), '', '›', () => PF.dela(), { farg: 'tra', h: 52, kbw: 60, id: 'mdela' }));
   rader.push((x, y, w) => rad(x, y, w, 'betyg', L(['Rate the game', 'Betygsätt spelet']), '', '›', () => PF.betygKnapp(), { farg: 'tra', h: 52, kbw: 60, id: 'mbetyg' }));
@@ -1476,6 +1478,10 @@ function ruta0(){
   requestAnimationFrame(ruta0);
 }
 
+// läget som Game Center får: var 30:e sekund och när appen läggs undan
+const gcLage = () => ({ gaster: S.gaster, stj: S.stj, rum: agda().length, niva: Math.max(...agda().map(id => S.rum[id].niva)), pool: anlKlar('pool'), vip: KANDA.filter((_, i) => S.bok?.['vip:' + i]).length, sida: Math.max(0, ...Object.keys(TYPER).map(t => BOKRAD.filter(v => S.bok?.[t + ':' + v]).length)), nojda: S.nojda, vecka: S.gVecka?.v === GC.vecka() ? S.gVecka.n : 0, stjarnor: S.stj });
+const synkaGC = () => { if(S.guide.klar) GC.synka(gcLage()); };
+
 // ================= start =================
 async function start(){
   storlek(); window.addEventListener('resize', storlek);
@@ -1488,12 +1494,13 @@ async function start(){
   nyttPass();
   tidBorta();
   spara();
-  PF.startaButik(() => {});
+  PF.startaButik(() => {}); PF.startaFramhavda((k) => { PF.h('framhavt_kop', { plats: k }); kopIAP(k, 'appstore'); });
+  setTimeout(synkaGC, 4000); setInterval(synkaGC, 30000); document.addEventListener('visibilitychange', () => { if(document.hidden) synkaGC(); });
   PF.startaNotiser({ lage: () => { const tak = (S.ager.guldnyckel || S.ager.femstjarne ? 24 : 8) * 3600e3; return { kassaFull: S.guide.klar && (S.pers.rec || harBo()) ? NU() + tak : null, hotell: HOTELL(), byggen: Object.keys(S.anl).map(id => [id, pagar(id)]).filter(([, b]) => b).map(([id, b]) => ({ t: b.slut, namn: L(ANL[id].namn) })) }; },
     serverInfo: () => ({ stjarnor: S.stj, svit: S.dag.svit, hotell: BESOK_PA && S.guide.klar ? minBild() : null, gavor: BESOK_PA ? faGavor : null, idag: S.gIdag && S.gIdag.d === dagNyckel() ? Math.min(99, S.gIdag.n) : 0 }), oppnad: () => {} });
   PF.startaUppdatering();
   if(!T.modal && S.guide.klar && dagensGava()) setTimeout(() => { if(!T.modal){ T.modal = 'gava'; T.gflik = 'gava'; } }, 800);
-  window.SPEL = { S: () => S, T, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), nyStjarna, checkaIn, guideKlar, spara, ladda: () => { ladda(); }, kopRum, uppgradera, kopDetalj, G, rumLage, ritaOm, saknar, dagensUppdrag, taUppdrag, bokFull, taSida, fest, festGava, taFest, besok, minBild, faGavor };
+  window.SPEL = { S: () => S, T, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), nyStjarna, checkaIn, guideKlar, spara, ladda: () => { ladda(); }, kopRum, uppgradera, kopDetalj, G, rumLage, ritaOm, saknar, dagensUppdrag, taUppdrag, bokFull, taSida, fest, festGava, taFest, besok, minBild, faGavor, gcLage, synkaGC };
   requestAnimationFrame(ruta0);
 }
 start();

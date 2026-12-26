@@ -60,11 +60,8 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 
 **What's New** (max 4,000)
 ```
-Seluruh hotel digambar ulang, piksel demi piksel.
-
-• Tamu, staf, dan kamar baru, dengan warna berbeda di tiap lantai
-• Lift kuno yang naik bersama para tamu
-• Lobi, restoran, kolam renang, spa, dan teras atap yang baru
-• Angka dan teks yang lebih mudah dibaca
-• Ikon aplikasi baru dengan pelayan hotel
+• Pesta pantai setiap akhir pekan: lampion, tamu pesta, dan hadiah setiap hari
+• Tiga tugas per hari serta buku tamu berisi prangko dan tamu terkenal
+• Game Center: papan peringkat mingguan dan dua belas pencapaian
+• Petugas kebersihan naik lift, koin beterbangan, dan lantai baru dibangun di depan matamu
 ```

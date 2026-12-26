@@ -60,11 +60,8 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 
 **What's New** (max 4,000)
 ```
-Otelin tamamı piksel piksel yeniden çizildi.
-
-• Yeni misafirler, yeni personel ve katlarda farklı renklerde yeni odalar
-• Misafirlerle birlikte çıkan eski usul bir asansör
-• Yeni lobi, restoran, havuz, spa ve çatı terası
-• Daha kolay okunan sayılar ve yazılar
-• Belboylu yeni uygulama simgesi
+• Her hafta sonu plaj partisi: fenerler, parti misafirleri ve her gün bir hediye
+• Günde üç görev, pullar ve ünlü misafirlerle dolu bir misafir defteri
+• Game Center: haftalık sıralama ve on iki başarı
+• Temizlikçiler asansöre biniyor, altınlar uçuyor ve yeni katlar gözünün önünde yükseliyor
 ```

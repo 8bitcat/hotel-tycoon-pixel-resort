@@ -61,11 +61,8 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 
 **What's New** (max 4,000)
 ```
-Koko hotelli on piirretty uudelleen, pikseli pikseliltä.
-
-• Uudet vieraat, uusi henkilökunta ja uudet huoneet, eri värejä eri kerroksissa
-• Vanhanaikainen hissi, joka kulkee vieraiden mukana
-• Uusi aula, ravintola, uima-allas, kylpylä ja kattoterassi
-• Numerot ja tekstit ovat helpompia lukea
-• Uusi kuvake, jossa on hotellipoika
+• Rantajuhlat joka viikonloppu: lyhtyjä, juhlavieraita ja lahja joka päivä
+• Kolme tehtävää päivässä ja vieraskirja, jossa on postimerkkejä ja kuuluisia vieraita
+• Game Center: viikon tulostaulu ja kaksitoista saavutusta
+• Siivoojat kulkevat hissillä, kolikot lentävät ja uudet kerrokset nousevat silmiesi edessä
 ```

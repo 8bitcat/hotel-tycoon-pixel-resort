@@ -61,11 +61,8 @@ https://8bitcat.github.io/hotel-tycoon-pixel-resort/
 
 **What's New** (max 4,000)
 ```
-Hela hotellet är omritat, pixel för pixel.
-
-• Nya gäster, ny personal och nya rum, med olika färger på våningarna
-• En gammaldags hiss som åker med gästerna
-• Ny lobby, restaurang, pool, spa och takterrass
-• Siffror och texter som är lättare att läsa
-• En ny appikon med piccolon
+• Strandfest varje helg: lyktor, festgäster och en gåva om dagen
+• Tre uppdrag om dagen och en Gästbok med frimärken och kända gäster
+• Game Center: veckans topplista och tolv prestationer
+• Städarna åker hiss, mynten flyger och nya våningar byggs framför dina ögon
 ```

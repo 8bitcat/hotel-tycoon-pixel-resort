@@ -270,6 +270,30 @@ async function bilderFor(sv, mapp) {
   }
 }
 
+// varje bild hos Apple: klar, rätt fil och rätt ordning (APPLE-FEL.md avsnitt E)
+async function bildkoll() {
+  const app = await appen(), v = await versionAv(app); let fel = 0, ok = 0;
+  const lok = await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
+  for (const loc of Object.keys(SPRAK)) {
+    const l = lokal(lok, loc), mapp = path.join(APP, 'store', 'skarmbilder', SPELSPRAK[loc] ?? 'en');
+    if (!l || !mapp) { fel++; console.log(`✗ ${loc}: lokalisering eller bildmapp saknas`); continue; }
+    const sets = await alla(`/v1/appStoreVersionLocalizations/${l.id}/appScreenshotSets`);
+    for (const B of BILDSET.filter((q) => !q.bort)) {
+      const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => parseInt(a.slice(B.prefix.length)) - parseInt(b.slice(B.prefix.length))).slice(0, 10);
+      const set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
+      const hos = set ? await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`) : [];
+      if (hos.length !== filer.length) { fel++; console.log(`✗ ${loc} ${B.typ}: ${hos.length} hos Apple, ${filer.length} här`); }
+      hos.forEach((h, i) => {
+        const a = h.attributes, st = a.assetDeliveryState?.state, md5 = filer[i] && crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, filer[i]))).digest('hex');
+        if (st === 'COMPLETE' && a.fileName === filer[i] && a.sourceFileChecksum === md5) ok++;
+        else { fel++; console.log(`✗ ${loc} ${B.typ} plats ${i + 1}: ${a.fileName} ${st}, väntade ${filer[i]}, summa ${a.sourceFileChecksum === md5 ? 'rätt' : 'fel'}`); }
+      });
+    }
+  }
+  console.log(`${fel ? '✗' : '✓'} bildkoll: ${ok} bilder klara och rätt, ${fel} fel`);
+  if (fel) process.exitCode = 1;
+}
+
 // ---------- granskning, pris, bygge, skicka ----------
 async function granskning() {
   harTexter();
@@ -321,6 +345,18 @@ async function skicka() {
   const app = await appen(), v = await versionAv(app);
   const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
   if (!b?.data) throw new Error('inget bygge kopplat – kör bygge först');
+  const krascher = [];
+  let nasta = `/v1/apps/${app.id}/betaFeedbackCrashSubmissions?include=build&limit=200`;
+  while (nasta) {
+    const j = await call('GET', nasta);
+    for (const k of j.data || []) if (k.relationships?.build?.data?.id === b.data.id) krascher.push(k);
+    nasta = j.links?.next || null;
+  }
+  if (krascher.length && !args.includes('--trots-krasch')) {
+    for (const k of krascher) console.log(`  krasch ${k.attributes.createdDate?.slice(0, 16)} ${k.attributes.deviceModel} iOS ${k.attributes.osVersion}: ${(k.attributes.comment || '').trim()}`);
+    throw new Error(`bygge ${b.data.attributes.version} har ${krascher.length} kraschrapport(er) i TestFlight – rätta först (--trots-krasch om de gäller något redan rättat)`);
+  }
+  console.log(`✓ startprov: inga kraschrapporter i TestFlight för bygge ${b.data.attributes.version}`);
   // 1. ett utkast till inskick (återanvänd ett osänt, så att omförsök inte lämnar nya utkast efter sig)
   //    Efter ett avslag ligger versionen kvar i det gamla inskicket (UNRESOLVED_ISSUES) och kan inte läggas i ett nytt
   //    (ITEM_PART_OF_ANOTHER_SUBMISSION) – då skickas det gamla om, och tomma utkast städas bort (Console Empire 1.1, 13 dec).
@@ -359,6 +395,8 @@ async function skicka() {
     try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), inAppPurchaseVersion: rel('inAppPurchaseVersions', iv.id) } } }); console.log(`✓ köp med i inskicket: ${iap.attributes.productId}`); }
     catch (e) { throw new Error(`köpet ${iap.attributes.productId} kunde inte läggas i inskicket – skickar INTE: ${e.message.replace(/\s+/g, ' ').slice(0, 400)}`); }
   }
+  // --forbered: stannar här så att Game Center-posterna kan läggas i samma utkast (asc-gamecenter.mjs skicka <id>)
+  if (args.includes('--forbered')) { console.log(`✓ förberett, INTE inskickat: ${rs.id}`); return; }
   // 4. skicka
   await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
   console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version}`);
@@ -462,6 +500,6 @@ async function grund() {
   await pris();
 }
 
-const K = { grund, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, avbryt, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node asc/asc-app.mjs skicka'); } };
+const K = { bildkoll, grund, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, avbryt, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node asc/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

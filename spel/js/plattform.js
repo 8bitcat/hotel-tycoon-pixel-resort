@@ -83,6 +83,13 @@ export async function aterstall(tyst = false){
     return n;
   } catch { return 'fel'; }
 }
+// ett tryck på ett framhävt köp på appens sida i App Store öppnar spelet, och köpet startar som från butiken (tillägget från 1.2)
+export function startaFramhavda(kor){
+  const G = plug('GameCenter') || window.__gcTest; if(!G?.promoted) return;
+  const ta = (id) => { const k = String(id || '').startsWith(PFX) ? String(id).slice(PFX.length) : ''; if(PRODUKTER[k] && !kopPagar) kor(k); };
+  try { G.addListener?.('promoted', (d) => ta(d?.productId)); } catch { /* ok */ }
+  try { G.promoted().then((r) => ta(r?.productId)).catch(() => {}); } catch { /* ok */ }
+}
 export function startaButik(nar){
   const np = NP(); if(!np) return;
   try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop'); nar?.(k); } }); } catch { /* ok */ }

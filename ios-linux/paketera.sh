@@ -82,6 +82,9 @@ ent.update({
     'get-task-allow': False,
     'beta-reports-active': True,
 })
+import os
+if os.path.exists(os.path.join(os.path.dirname(sys.argv[2]), 'Sources')) and any('GameCenterPlugin.swift' in f for _, _, f in os.walk(os.path.join(os.path.dirname(sys.argv[2]), 'Sources'))) and 'com.apple.developer.game-center' not in ent:
+    sys.exit('STOPP: appen har Game Center men App.entitlements saknar com.apple.developer.game-center. Apple nekar inskicket («build indicates game center is disabled»).')
 saknas = [k for k in ent if k not in pe]
 if saknas:  # ITMS-90163 (Dawnkeep Heroes 13 dec): stoppa här i stället för att Apple avvisar bygget
     sys.exit('STOPP: profilen tillåter inte ' + ', '.join(saknas) + ' – slå på kapabiliteten på app-id:t och skapa om profilen '
