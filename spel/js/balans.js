@@ -30,7 +30,23 @@ const NYA = {
     [{ t: 'anl', id: 'takterrass' }, { t: 'rum', n: 12 }, { t: 'niva', n: 4, a: 12 }, { t: 'gaster', n: 3000 }],
   ],
 };
-export const regler = (v) => v >= 2 ? NYA : GAMLA;
+// Fjällstugan (v = 3), hotell två. Samma notor, men högre priser och mål: minst 30 dagar för den som spelar gratis.
+const FJALL = {
+  uppg: [0, 400, 5000, 60000],
+  rum: [0, 0, 0, 200, 900, 7000, 18000, 55000, 80000, 190000, 280000, 500000],
+  anl: { restaurang: 12000, pool: 85000, spa: 300000, takterrass: 1500000 },
+  pers: { rec: [0, 1000, 5000, 25000, 110000, 450000], stad: [0, 800, 8000, 50000, 230000], stadfart: [0, 3000, 18000, 100000, 380000], kock: [0, 10000, 80000, 350000, 1300000], bo: [0, 14000], lift: [0, 4000, 30000, 150000, 600000, 2000000] },
+  vaxlaMin: 10,
+  mal: [null,
+    [{ t: 'rum', n: 5 }, { t: 'gaster', n: 150 }, { t: 'niva', n: 2, a: 4 }],
+    [{ t: 'rum', n: 7 }, { t: 'anl', id: 'restaurang' }, { t: 'gaster', n: 600 }, { t: 'nojda', n: 120 }],
+    [{ t: 'rum', n: 9 }, { t: 'anl', id: 'pool' }, { t: 'niva', n: 3, a: 7 }, { t: 'gaster', n: 1500 }],
+    [{ t: 'rum', n: 11 }, { t: 'anl', id: 'spa' }, { t: 'niva', n: 4, a: 7 }, { t: 'gaster', n: 3000 }],
+    [{ t: 'anl', id: 'takterrass' }, { t: 'rum', n: 12 }, { t: 'niva', n: 4, a: 12 }, { t: 'gaster', n: 6000 }],
+  ],
+};
+export const LIFT_BONUS = 0.1;   // varje nivå på skidliften ger så mycket mer på varje nota
+export const regler = (v) => v >= 3 ? FJALL : v >= 2 ? NYA : GAMLA;
 
 // Detaljerna i ett rum: fyra per nivå och sedan 28 i Lyx, där priset stiger 25 % per steg. Var och en ger DETALJ_PLUS mer från rummet och följer med när rummet uppgraderas.
 export const DETALJ_PLUS = 0.08;

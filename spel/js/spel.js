@@ -4,12 +4,13 @@
 // All grafik i grafik.js (Drömgården-stilen, 1 bildpunkt = 2×2 CSS-pixlar). Allt mot telefonen i plattform.js.
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import * as G from './grafik.js';
+import * as FJ from './fjall.js';
 import * as FIG from './gast.js';
 import { ljud, ljudStart, musik, installning, satt as sattLjud } from './ljud.js';
 import * as PF from './plattform.js';
 import * as GC from './gamecenter.js';
 import { VERSION, AI_LJUD, BESOK_PA } from './config.js';
-import { regler, vistelse, STAD, UPPDRAG, BOK_DIA, FEST, KOMPIS, DETALJ_PLUS, detaljTak, detaljPris, rumFaktor, ANL_MIN, UTB, UTB_BONUS, hoppPris, BORTA_MIN, BORTA_TAK } from './balans.js';
+import { regler, vistelse, STAD, UPPDRAG, BOK_DIA, FEST, KOMPIS, DETALJ_PLUS, detaljTak, detaljPris, rumFaktor, ANL_MIN, UTB, UTB_BONUS, hoppPris, BORTA_MIN, BORTA_TAK, LIFT_BONUS } from './balans.js';
 
 const cv = document.getElementById('spel'), g = cv.getContext('2d');
 const GEO = G.GEO;
@@ -19,7 +20,11 @@ const NU = () => Date.now();
 const dagNyckel = (t = NU()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 // ================= regler och tal =================
-const HOTELL = () => L(['Sunny Cove', 'Solgläntan']);
+// hotell ett är Solgläntan vid havet, hotell två Fjällstugan (S.hotell = 2, öppnas när det första har högsta betyget)
+const fjall = () => S?.hotell === 2;
+const VG = (n) => fjall() && FJ[n] || G[n];   // grafiken för det hotell som visas
+const HOTELLNAMN = (n) => n === 2 ? L(['Pine Lodge', 'Fjällstugan']) : L(['Sunny Cove', 'Solgläntan']);
+const HOTELL = () => HOTELLNAMN(S?.hotell || 1);
 const SKYLTNAMN = () => S.husnamn ? S.husnamn : LANG === 'tr' ? HOTELL().replace(/i/g, 'İ') : HOTELL();   // skylten har versaler, och turkiskans i blir İ
 // rumsrutorna: våning k (1–5), plats p (0–2). Plats 2 har havsutsikt.
 const RUTOR = [
@@ -38,6 +43,8 @@ const ANL = {
   spa: { stj: 4, bonus: 0.3, ikon: 'spa', namn: ['Spa', 'Spa'] },
   takterrass: { stj: 5, bonus: 0.5, ikon: 'stjarna', namn: ['Roof terrace', 'Takterrass'] },
 };
+const ANLNAMN1 = Object.fromEntries(Object.entries(ANL).map(([k, a]) => [k, a.namn]));
+const ANL2 = { restaurang: { ikon: 'krog', namn: ['Tavern', 'Krog'] }, pool: { ikon: 'tunna', namn: ['Hot tub', 'Badtunna'] }, spa: { ikon: 'bastu', namn: ['Sauna', 'Bastu'] }, takterrass: { ikon: 'stjarna', namn: ['Sky bar', 'Skybar'] } };
 const NIVA = [null, { namn: ['Simple', 'Enkel'], bas: 12 }, { namn: ['Standard', 'Standard'], bas: 28 }, { namn: ['Comfort', 'Komfort'], bas: 60 }, { namn: ['Luxury', 'Lyx'], bas: 130 }];
 const DETALJER = [['softer pillows', 'mjukare kuddar'], ['fresh flowers', 'färska blommor'], ['better mattress', 'skönare madrass'], ['breakfast in bed', 'frukost på sängen']];
 const TYPER = {
@@ -47,6 +54,7 @@ const TYPER = {
   film: { stj: 4, mult: 2.5, namn: ['Film star', 'Filmstjärna'] },
   kung: { stj: 5, mult: 4, namn: ['Royal guest', 'Kunglig gäst'] },
 };
+const TYPER2 = { ryggsack: ['Skier', 'Skidåkare'], familj: ['Sledging family', 'Pulkafamilj'], affar: ['Mountain guide', 'Fjällguide'], film: ['Ski champion', 'Skidstjärna'], kung: ['Royal winter guest', 'Kunglig vintergäst'] };
 const ONSKAN = {
   hav: { stj: 1, ikon: 'hav', namn: ['a sea view', 'havsutsikt'] },
   fint: { stj: 1, ikon: 'lyx', namn: ['a Comfort room or better', 'ett Komfortrum eller finare'] },
@@ -54,20 +62,25 @@ const ONSKAN = {
   pool: { stj: 3, ikon: 'pool', namn: ['the pool', 'poolen'] },
   spa: { stj: 4, ikon: 'spa', namn: ['the spa', 'spaet'] },
 };
+const ONSKAN2 = { hav: { ikon: 'fjall', namn: ['a mountain view', 'fjällutsikt'] }, mat: { ikon: 'krog', namn: ['the tavern', 'krogen'] }, pool: { ikon: 'tunna', namn: ['the hot tub', 'badtunnan'] }, spa: { ikon: 'bastu', namn: ['the sauna', 'bastun'] } };
+// samma regler i båda hotellen, men egna namn och bilder: de följer S.hotell
+for(const [bas, ny] of [[ANL, ANL2], [ONSKAN, ONSKAN2], [TYPER, Object.fromEntries(Object.entries(TYPER2).map(([k, namn]) => [k, { namn }]))]]) for(const k in ny) for(const f in ny[k]){ const ett = bas[k][f], tva = ny[k][f]; Object.defineProperty(bas[k], f, { enumerable: true, get: () => fjall() ? tva : ett }); }
 const PERS = {
   rec: { max: 5, namn: ['Receptionist Rut', 'Receptionisten Rut'], ikon: 'personal' },
   stad: { max: 4, namn: ['Housekeepers', 'Städare'], ikon: 'kvast' },
   stadfart: { max: 4, namn: ['Faster cleaning', 'Snabbare städning'], ikon: 'turbo' },
   kock: { max: 4, namn: ['Chef Pierre', 'Kocken Pierre'], ikon: 'kock' },
   bo: { max: 1, namn: ['Bellhop Bo', 'Piccolon Bo'], ikon: 'vaska' },
+  lift: { max: 5, namn: ['Ski lift', 'Skidlift'], ikon: 'lift' },   // bara i Fjällstugan
 };
+const persKvar = (k) => k !== 'lift' || fjall();
 const REC_TAKT = [0, 5, 4, 3.2, 2.5, 2];
 const DAGKORT = [{ m: 200 }, { d: 5 }, { m: 400 }, { d: 10 }, { m: 600, d: 15, mys: 1 }, { m: 900 }, { m: 2000, d: 40, stor: 1 }];
 const KO_MAX = 7;
 
 // ================= sparfilen =================
 function nytt(){
-  return { v: 2, mynt: 30, dia: 10, stj: 1, rum: { 101: { niva: 1 }, 102: { niva: 1 }, 201: { niva: 1 } }, anl: {}, pers: { rec: 0, stad: 0, stadfart: 0, kock: 0, bo: 0 },
+  return { v: 2, mynt: 30, dia: 10, stj: 1, rum: { 101: { niva: 1 }, 102: { niva: 1 }, 201: { niva: 1 } }, anl: {}, pers: { rec: 0, stad: 0, stadfart: 0, kock: 0, bo: 0, lift: 0 },
     gaster: 0, nojda: 0, ager: {}, tema: {}, guide: { steg: 0, klar: false }, dag: { senast: '', index: 0, svit: 0, tagen: '' }, vip: { dag: '' }, sist: NU(),
     takt: 0, sessioner: 0, erbj: {}, turbo: 0, skapad: NU(), dagar: [], forsta: {}, tx: [], notisFragad: false, vipKlar: 0 };
 }
@@ -76,7 +89,7 @@ function ladda(){
   let s = null; try { s = JSON.parse(localStorage.getItem(SPAR) || 'null'); } catch { /* ok */ }
   const ny = !s;
   S = Object.assign(nytt(), s || {});
-  S.pers = Object.assign(nytt().pers, S.pers || {}); S.guide = Object.assign({ steg: 0, klar: false }, S.guide || {});
+  S.pers = Object.assign(nytt().pers, S.pers || {}); S.hotell = S.hotell || 1; for(const n in S.vila || {}) S.vila[n].pers = Object.assign(nytt().pers, S.vila[n].pers || {}); S.guide = Object.assign({ steg: 0, klar: false }, S.guide || {});
   // sparfiler från 1.0–1.1.0 har v = 1 och behåller sina priser och mål. Den som redan köpt Guldnyckeln behåller hela intäkten borta.
   if(s && !(s.v >= 2)) S.v = 1;
   if(s && !s.pass){ S.pass = []; if(S.v < 2 && (S.ager?.guldnyckel || S.ager?.femstjarne)) S.helBorta = true; }
@@ -84,12 +97,29 @@ function ladda(){
   S.dag = Object.assign(nytt().dag, S.dag || {}); S.forsta = S.forsta || {}; S.erbj = S.erbj || {};
   return ny;
 }
+// Det som hör till ett hotell. Resten (diamanter, köp, uppdrag, Gästboken, gåvor) delas. Det andra hotellet vilar i S.vila[n].
+const HFALT = ['v', 'mynt', 'stj', 'rum', 'anl', 'pers', 'gaster', 'nojda', 'pass', 'passNu', 'takt', 'femKlar', 'tema'];
+const nyttHotell = () => ({ v: 3, mynt: 300, stj: 1, rum: { 101: { niva: 1 }, 102: { niva: 1 }, 201: { niva: 1 } }, anl: {}, pers: nytt().pers, gaster: 0, nojda: 0, pass: [], passNu: 0, takt: 0, femKlar: false, tema: {} });
+const hotellTva = () => S.hotell === 2 || !!S.vila?.[2], tvaOppet = () => hotellTva() || !!S.femKlar;
+const hotellData = (n) => (S.hotell || 1) === n ? S : S.vila?.[n];
+function bytHotell(n){
+  const nu = S.hotell || 1; if(n === nu || n === 2 && !tvaOppet()) return;
+  const forsta = n === 2 && !hotellTva(), ner = { sist: NU() }; for(const f of HFALT) ner[f] = S[f];
+  const upp = S.vila?.[n] || nyttHotell(); S.vila = { ...(S.vila || {}), [nu]: ner }; delete S.vila[n];
+  for(const f of HFALT) S[f] = upp[f]; S.hotell = n; S.sist = upp.sist || NU();
+  Object.assign(T, nyKorning(), { t: T.t, startTid: NU(), visM: S.mynt, visD: S.dia, erbjVisat: T.erbjVisat, rutT0: T.t });
+  if(NU() - S.sist >= 120e3) nyttPass(); tidBorta(); T.visM = S.mynt - (T.mdata?.fick || 0);
+  ljud('buss'); PF.h('hotell_byte', { plats: n === 2 ? 'fjall' : 'strand' });
+  if(forsta){ PF.h('fjall_oppnat'); konfetti(100); ljud('fanfar'); T.modal = 'belon'; T.mdata = { ikon: 'fjall', kort: 2, titel: L(['Welcome to {0}!', 'Välkommen till {0}!'], HOTELL()), text: L(['A new hotel with its own coins and its own staff. Your diamonds, your purchases and Bo come with you, and {0} keeps earning while you are here.', 'Ett nytt hotell med egen kassa och egen personal. Diamanterna och det du har köpt följer med, och {0} tjänar pengar medan du är här.'], HOTELLNAMN(1)) }; }
+  spara();
+}
 let sparT = 0;
 function spara(){ S.sist = NU(); try { localStorage.setItem(SPAR, JSON.stringify(S)); } catch { /* fullt */ } }
 
 // ================= körtid =================
-let T = { t: 0, gaster: [], ko: [], rum: {}, buss: { x: 400, lage: 'borta', t: 0 }, nastaBuss: 1.5, flyt: [], konf: [], modal: null, mdata: null, mscroll: 0,
-  toast: null, cam: 0, recT: 0, boT: 0, assT: 0, idag: 0, intaktMin: [], erbjVisat: false, tryck: null, missade: 0, vipVantar: false, lastTakt: NU(), guideVantar: 0, flyg: [], fx: [], stadare: [], invig: [], visM: 0, visD: 0, holdM: 0, holdD: 0, studsM: -9, studsD: -9, camMal: null, vaxer: null, sak: null, tips: null, kod: '' };
+const nyKorning = () => ({ t: 0, gaster: [], ko: [], rum: {}, buss: { x: 400, lage: 'borta', t: 0 }, nastaBuss: 1.5, flyt: [], konf: [], modal: null, mdata: null, mscroll: 0,
+  toast: null, cam: 0, recT: 0, boT: 0, assT: 0, idag: 0, intaktMin: [], erbjVisat: false, tryck: null, missade: 0, vipVantar: false, lastTakt: NU(), guideVantar: 0, flyg: [], fx: [], stadare: [], invig: [], visM: 0, visD: 0, holdM: 0, holdD: 0, studsM: -9, studsD: -9, camMal: null, vaxer: null, sak: null, tips: null, kod: '' });
+let T = nyKorning();
 let nid = 1;
 const rumLage = (id) => T.rum[id] || (T.rum[id] = { lage: 'ledig' });
 
@@ -102,7 +132,7 @@ const vaningar = () => { let k = 0; for(let i = 1; i <= 5; i++) if(S.stj >= VANI
 const anlKlar = (id) => !!(S.anl[id] && S.anl[id].klar);
 const anlByggs = (id) => S.anl[id] && !S.anl[id].klar ? S.anl[id] : null;
 const anlNiva = (id) => anlKlar(id) ? S.anl[id].niva || 1 : 0;
-const bonus = () => { let b = 0; for(const id in ANL) if(anlKlar(id)) b += ANL[id].bonus + UTB_BONUS * (anlNiva(id) - 1); if(anlKlar('restaurang')) b += 0.1 * S.pers.kock; return b; };
+const bonus = () => { let b = 0; for(const id in ANL) if(anlKlar(id)) b += ANL[id].bonus + UTB_BONUS * (anlNiva(id) - 1); if(anlKlar('restaurang')) b += 0.1 * S.pers.kock; if(fjall()) b += LIFT_BONUS * (S.pers.lift || 0); return b; };
 const harBo = () => S.pers.bo > 0 || S.ager.valkomst;
 const turbo = () => S.turbo > NU();
 const ordning = (id) => RUM_IDS.indexOf(id);
@@ -110,7 +140,7 @@ const uppgPris = (id) => { const n = S.rum[id]?.niva || 1; return n >= 4 ? 0 : M
 const detaljer = (id) => S.rum[id]?.plus || 0;
 const detPris = (id) => detaljer(id) < detaljTak(S.rum[id]?.niva || 1) ? detaljPris(detaljer(id), ordning(id)) : 0;   // 0 = inget kvar på den här nivån
 const rumBas = (id, niva = S.rum[id]?.niva || 1, plus = detaljer(id)) => Math.round(NIVA[niva].bas * (1 + DETALJ_PLUS * plus));
-const anlPris = (id) => regler(S.v).anl[id], persPris = (k) => regler(S.v).pers[k][S.pers[k] + 1];
+const anlPris = (id) => regler(S.v).anl[id], persPris = (k) => regler(S.v).pers[k]?.[(S.pers[k] || 0) + 1] ?? Infinity;
 const nastaUtb = (id) => anlKlar(id) && !S.anl[id].utb ? UTB[id][anlNiva(id)] || null : null;   // utbyggnaden som går att köpa härnäst
 const rumFritt = () => !S.guide.klar && S.guide.steg === 5 && !S.forsta.rum;   // guidens rum bjuder huset på
 const rumPris = () => rumFritt() ? 0 : regler(S.v).rum[agda().length] || 999999;
@@ -217,7 +247,7 @@ function valjOnskan(vip){
 }
 function nyGast(x, vip){
   const typ = vip ? 'film' : valjTyp(), festar = !vip && fest() && Math.random() < 0.65;
-  const gs = { id: nid++, typ, vip: !!vip, onskan: valjOnskan(vip), look: vip ? kandLook(kandNr()) : festar ? FIG.fest(FIG.gast(typ, false)) : FIG.gast(typ, false), kand: vip ? kandNr() : null, x, y: 0, mal: [], lage: 'tillko', dir: 2, fart: 22, vaska: (Math.random() * 5) | 0, t0: T.t };
+  const gs = { id: nid++, typ, vip: !!vip, onskan: valjOnskan(vip), look: vip ? kandLook(kandNr()) : fjall() ? FIG.vinter(FIG.gast(typ, false), typ) : festar ? FIG.fest(FIG.gast(typ, false)) : FIG.gast(typ, false), kand: vip ? kandNr() : null, x, y: 0, mal: [], lage: 'tillko', dir: 2, fart: 22, vaska: (Math.random() * 5) | 0, t0: T.t };
   T.gaster.push(gs); return gs;
 }
 const koX = (i) => GEO.KO0 + i * GEO.KOSTEG;
@@ -331,7 +361,7 @@ const fest = (t = NU()) => { if(!S?.guide.klar) return null; if(Q.has('fest')) r
 const festGava = () => { const f = fest(); if(!f || S.festTagen === dagNyckel()) return null; const b = FEST[f]; return { m: b.min ? Math.round(uppdMynt() * b.min) : 0, d: b.dia || 0 }; };
 function taFest(){ const v = festGava(); if(!v) return; S.festTagen = dagNyckel(); S.mynt += v.m; S.dia += v.d; ljud('gava'); konfetti(80); if(v.m) flygMynt(W / 2, H / 2, 'mynt', 7); if(v.d) flygMynt(W / 2, H / 2, 'diamant', 4); PF.h('festgava', { plats: fest() }); spara(); }
 function festRad(x, y, w){ const f = fest(), v = festGava(); rit(G.pergament(w >> 1, 36), x, y); rit(G.balbord(), x + 6, y + 12); const kn = v ? 116 : 0;
-  txt(L(['Beach party', 'Strandfest']), x + 74, y + 18, { size: 15, bold: true, max: w - 84 - kn });
+  txt(fjall() ? L(['Winter party', 'Vinterfest']) : L(['Beach party', 'Strandfest']), x + 74, y + 18, { size: 15, bold: true, max: w - 84 - kn });
   txtBryt(!f ? L(['Friday to Sunday: party guests, lanterns and a gift every day.', 'Fredag till söndag: festgäster, lyktor och en gåva varje dag.']) : v ? L(['Today\'s party gift', 'Dagens festgåva']) : L(['Party gift collected. Enjoy the lanterns!', 'Festgåvan är hämtad. Njut av lyktorna!']), x + 74, y + 40, w - 84 - kn, { size: 12, farg: '#74482c', rad: 15 });
   if(v) knapp(x + w - 122, y + 14, 114, 44, v.m ? '+' + fmt(v.m) : '+' + v.d, () => taFest(), { ikon: v.m ? 'mynt' : 'diamant', farg: 'gul', id: 'tafest', size: 15 }); }
 function ritaFest(){ const n = Math.floor(T.t * 2), topp = G.vaningTopp(vaningar());
@@ -353,24 +383,26 @@ function taUppdrag(u){ if(u.v < u.n || u.tagen) return; const m = uppdMynt(); u.
 // Gästboken: en sida per gästsort, ett frimärke för besöket och ett för varje uppfylld önskan. S.bok = { 'familj:hav': 1 }, S.bokTagen = { familj: 1 }
 const BOKRAD = ['besok', 'hav', 'fint', 'mat', 'pool', 'spa'];
 const HALSNING = { besok: ['What a lovely little hotel. We will be back!', 'Vilket mysigt hotell. Vi kommer tillbaka!'], hav: ['I woke up to the sound of the waves.', 'Jag vaknade till ljudet av vågorna.'], fint: ['The bed was so soft that I missed breakfast.', 'Sängen var så skön att jag missade frukosten.'], mat: ['Pierre makes the best fish soup on the coast.', 'Pierre gör kustens godaste fisksoppa.'], pool: ['I only got out of the pool to sleep.', 'Jag gick bara upp ur poolen för att sova.'], spa: ['After the spa I forgot what day it was.', 'Efter spaet glömde jag vilken dag det var.'] };
-function frimarke(typ, vad){ const k = typ + ':' + vad; S.bok = S.bok || {}; if(S.bok[k]) return; S.bok[k] = 1; S.bokNy = k; if(S.guide.klar && S.gaster > 5){ visaToast(L(['New stamp in the guest book: {0}!', 'Nytt frimärke i gästboken: {0}!'], L(TYPER[typ].namn)), 'guide'); } }
-const BOKLOOK = {}, bokLook = (t) => BOKLOOK[t] || (BOKLOOK[t] = FIG.gast(t, false, fro(Object.keys(TYPER).indexOf(t) * 7 + 3)));
+const bokTyp = (t) => t !== 'vip' && fjall() ? 'f_' + t : t;
+function frimarke(typ, vad){ const k = bokTyp(typ) + ':' + vad; S.bok = S.bok || {}; if(S.bok[k]) return; S.bok[k] = 1; S.bokNy = k; if(S.guide.klar && S.gaster > 5){ visaToast(L(['New stamp in the guest book: {0}!', 'Nytt frimärke i gästboken: {0}!'], L(TYPER[typ].namn)), 'guide'); } }
+const BOKLOOK = {}, bokLook = (t) => { const k = bokTyp(t); if(!BOKLOOK[k]){ const l = FIG.gast(t, false, fro(Object.keys(TYPER).indexOf(t) * 7 + 3)); BOKLOOK[k] = fjall() ? FIG.vinter(l, t) : l; } return BOKLOOK[k]; };
 // de kända gästerna: dagens VIP är en ny person varje dag, i ordning, och får ett eget frimärke
 const KANDA = ['Stella Nova', 'Don Paolo', 'Captain Brine', 'Lady Ottilia', 'DJ Pinball', 'Chef Marlène', 'Baron von Schnur', 'Ruby Vega', 'Professor Pip', 'Count Olivier', 'Mimi Laurent', 'Sir Archibald', 'Coco Marina', 'Maestro Bellini'];
 const kandNr = () => (S.vipNr || 0) % KANDA.length;
 const kandLook = (n) => BOKLOOK['vip' + n] || (BOKLOOK['vip' + n] = FIG.gast(['film', 'kung', 'familj', 'film', 'affar', 'film', 'kung', 'film', 'affar', 'kung', 'film', 'affar', 'familj', 'film'][n], false, fro(n * 97 + 41)));
 const fro = (n) => () => { n = (n * 16807 + 11) % 2147483647; return n / 2147483647; };
 const kandFull = () => KANDA.every((_, i) => S.bok?.['vip:' + i]);
-const bokFull = (typ) => typ === 'vip' ? kandFull() : BOKRAD.every(v => S.bok?.[typ + ':' + v]);
-const gavaPrick = () => dagensGava() || !!festGava() || S.guide.klar && (dagensUppdrag().l.some(u => u.v >= u.n && !u.tagen) || [...Object.keys(TYPER), 'vip'].some(t => bokFull(t) && !S.bokTagen?.[t]));
-function taSida(typ){ if(!bokFull(typ) || S.bokTagen?.[typ]) return; S.bokTagen = { ...(S.bokTagen || {}), [typ]: 1 }; S.dia += BOK_DIA; flygMynt(W / 2, H / 2, 'diamant', 6); konfetti(60); ljud('gava'); PF.h('bok_sida', { plats: typ }); spara(); }
+const bokFull = (typ) => typ === 'vip' ? kandFull() : BOKRAD.every(v => S.bok?.[bokTyp(typ) + ':' + v]);
+const gavaPrick = () => dagensGava() || !!festGava() || S.guide.klar && (dagensUppdrag().l.some(u => u.v >= u.n && !u.tagen) || [...Object.keys(TYPER), 'vip'].some(t => bokFull(t) && !S.bokTagen?.[bokTyp(t)]));
+const HALSNING2 = { besok: ['The snow was perfect and the porridge even better.', 'Snön var perfekt och gröten ännu bättre.'], hav: ['I counted eleven peaks from my bed.', 'Jag räknade till elva toppar från sängen.'], fint: ['A sheepskin rug and a fire. I never went skiing.', 'Fårskinn och brasa. Jag kom aldrig ut på skidor.'], mat: ['I lost my bread in the fondue. Twice.', 'Jag tappade brödet i fonduen. Två gånger.'], pool: ['Warm water, cold nose, northern lights.', 'Varmt vatten, kall näsa och norrsken.'], spa: ['Sauna first, then a roll in the snow!', 'Först bastu, sedan en rullning i snön!'] };
+function taSida(typ){ if(!bokFull(typ) || S.bokTagen?.[bokTyp(typ)]) return; S.bokTagen = { ...(S.bokTagen || {}), [bokTyp(typ)]: 1 }; S.dia += BOK_DIA; flygMynt(W / 2, H / 2, 'diamant', 6); konfetti(60); ljud('gava'); PF.h('bok_sida', { plats: typ }); spara(); }
 
 // ================= uppdatering (varje bildruta) =================
 function uppdatera(dt){
   T.t += dt; window.balans8?.tick(dt);
   // bussen
   const B = T.buss;
-  if(B.lage === 'borta'){ T.nastaBuss -= dt; if(T.nastaBuss <= 0 && (!S.guide.klar ? T.ko.length + T.gaster.filter(x => x.lage === 'tillko').length < 3 : true)){ B.lage = 'kommer'; B.x = WB - OX + 10; ljud('buss'); } }
+  if(B.lage === 'borta'){ T.nastaBuss -= dt; if(S.hotell === 2 && !S.gaster && !T.ko.length && !T.gaster.length) T.nastaBuss = 0; if(T.nastaBuss <= 0 && (!S.guide.klar ? T.ko.length + T.gaster.filter(x => x.lage === 'tillko').length < 3 : true)){ B.lage = 'kommer'; B.x = WB - OX + 10; ljud('buss'); } }
   else if(B.lage === 'kommer'){ B.x -= 70 * dt; if(B.x <= 150){ B.x = 150; B.lage = 'star'; B.t = T.t;
       const nyGuide = !S.guide.klar && !S.forsta.buss;
       let n = nyGuide ? 3 : 1 + ((Math.random() * (1.6 + S.stj * 0.45)) | 0);
@@ -393,7 +425,7 @@ function uppdatera(dt){
     if(Math.abs(dy) > 0.5){ gs.dir = dy < 0 ? 1 : 0; } else if(Math.abs(dx) > 0.5) gs.dir = dx < 0 ? 2 : 3;
     if(d <= steg){ gs.x = m[0]; gs.y = m[1]; gs.mal.shift(); if(m[2]){ gs.paus = m[2]; gs.gor = m[3]; gs.dir = 0; }
       if(!gs.mal.length){ gs.gar = false;
-        if(gs.lage === 'tillrum'){ gs.lage = 'irum'; const rl = rumLage(gs.rum); rl.lage = 'upptagen'; rl.t0 = T.t; rl.dur = (!S.guide.klar && S.gaster <= 1) ? 4 : vistelse(agda().length); ljud('dorr'); }
+        if(gs.lage === 'tillrum'){ gs.lage = 'irum'; const rl = rumLage(gs.rum); rl.lage = 'upptagen'; rl.t0 = T.t; rl.dur = ((!S.guide.klar || S.hotell === 2) && S.gaster <= 1) ? 4 : vistelse(agda().length); ljud('dorr'); }
         else if(gs.lage === 'ko'){ gs.dir = 2; }
         else if(gs.lage === 'ut' || gs.lage === 'ledsen'){ gs.bort = true; } } }
     else { gs.x += dx / d * steg; gs.y += dy / d * steg; }
@@ -478,12 +510,12 @@ function belonAnl(id, utb){
   spara();
 }
 function nyStjarna(){
-  if(S.stj >= 5){ S.femKlar = true; T.modal = 'belon'; T.mdata = { ikon: 'kronor', titel: L(['A five-star hotel!', 'Ett femstjärnigt hotell!']), text: L(['The hotel guide gives {0} its highest rating. New hotels by the mountains, in the desert and on the ice are coming in an update.', 'Hotellguiden ger {0} sitt högsta betyg. Nya hotell i fjällen, i öknen och på isen kommer i en uppdatering.'], HOTELL()) };
-    ljud('fanfar'); konfetti(120); PF.h('fem_stjarnor'); PF.gladtOgonblick('femstjarnor', speldagar()); spara(); return; }
+  if(S.stj >= 5){ S.femKlar = true; T.modal = 'belon'; T.mdata = { ikon: 'kronor', titel: L(['A five-star hotel!', 'Ett femstjärnigt hotell!']), text: fjall() ? L(['The hotel guide gives {0} its highest rating. You now run two five-star hotels!', 'Hotellguiden ger {0} sitt högsta betyg. Nu driver du två femstjärniga hotell!'], HOTELL()) : L(['The hotel guide gives {0} its highest rating. A new hotel in the mountains is waiting for you: {1}!', 'Hotellguiden ger {0} sitt högsta betyg. Ett nytt hotell i fjällen väntar på dig: {1}!'], HOTELL(), HOTELLNAMN(2)) };
+    ljud('fanfar'); konfetti(120); PF.h(fjall() ? 'fjall_fem_stjarnor' : 'fem_stjarnor'); PF.gladtOgonblick('femstjarnor', speldagar()); spara(); return; }
   S.stj++; ljud('fanfar'); konfetti(100); T.modal = null; T.sak = null; T.cam = Math.min(T.cam, T.maxCam || 0);
   const nyTyp = Object.values(TYPER).find(t => t.stj === S.stj), nyAnl = Object.values(ANL).find(a => a.stj === S.stj);
   T.vaxer = { t: T.t, h: S.stj >= 5 ? GEO.TERR - 10 : GEO.VAN, d: { nyTyp, nyAnl, vaning: VANING_STJ.indexOf(S.stj) } }; T.camMal = 1e6; ljud('bygg');   // taket lyfts och våningen byggs, sedan kommer rutan
-  PF.h('stjarna_' + S.stj); window.balans8?.niva(S.stj);
+  PF.h((fjall() ? 'fjall_stjarna_' : 'stjarna_') + S.stj); window.balans8?.niva(S.stj + (fjall() ? 5 : 0));
   S.dia += 10;
   spara();
 }
@@ -694,17 +726,17 @@ function ritaScen(){
   T.cam = Math.max(0, Math.min(T.maxCam, T.cam));
   // himmel, hav och strand
   const hh = Math.max(innehall, Math.ceil((GY + 32) / 2) + 40);
-  const him = G.himmel(WB, hh);
-  g.fillStyle = '#5cb8d8'; g.fillRect(0, 0, W, H);
+  const him = VG('himmel')(WB, hh);
+  g.fillStyle = fjall() ? '#6cacd8' : '#5cb8d8'; g.fillRect(0, 0, W, H);
   rit(him, 0, sy(-(hh - 16))); ritaHimmel(hh);
   // palm bakom poolen
-  rit(G.palm(0), sx(158), sy(-46));
-  if(WB > 200) rit(G.palm(1), sx(-30), sy(-46));
+  rit(VG('palm')(0), sx(158), sy(-46));
+  if(WB > 200) rit(VG('palm')(1), sx(-30), sy(-46));
   // en ny våning byggs: taket lyfts och våningen under kommer fram
   const vp = T.vaxer ? Math.max(0, Math.min(1, (T.t - T.vaxer.t - 0.2) / VAX_TID)) : 1, lyft = T.vaxer ? jamn(T.vaxer.h * (1 - vp * vp * (3 - 2 * vp))) : 0;
   if(lyft){ g.save(); g.beginPath(); g.rect(0, sy(topp - (S.stj >= 5 ? GEO.TERR - 10 : 0) + lyft), W, H * 2); g.clip(); }
   // fasaden
-  rit(G.fasad(-topp, F), sx(GEO.BX), sy(topp));
+  rit(VG('fasad')(-topp, F), sx(GEO.BX), sy(topp));
   // våningarna
   for(let k = 0; k <= F; k++) ritaVaning(k);
   // hissen: en korg per gäst på väg mellan våningarna, annars står den i lobbyn
@@ -715,15 +747,15 @@ function ritaScen(){
   // taket (eller takterrassen) och skylten
   const blink = Math.floor(T.t * 2) % 2;
   // blomlådorna, lyktan och dörren på gaveln
-  for(let k = 1; k <= F; k++) rit(G.blomlada(k), sx(GEO.BX + GEO.BB), sy(G.vaningBotten(k) - 18));
+  for(let k = 1; k <= F; k++) rit(VG('blomlada')(k), sx(GEO.BX + GEO.BB), sy(G.vaningBotten(k) - 18));
   rit(G.dorr(), sx(GEO.IN1 - 2), sy(-41));
   if(S.stj >= 5){
     const ty = topp - GEO.TERR;
-    rit(G.terrass(blink, anlKlar('takterrass')), sx(GEO.BX + 2), sy(ty));
+    rit(VG('terrass')(blink, anlKlar('takterrass')), sx(GEO.BX + 2), sy(ty));
     if(!anlKlar('takterrass') && !S.husnamn) ritaRutaLas('takterrass', sx(GEO.BX + 30), sy(ty) + 24, 180, 44);
     if(lyft) g.restore();
-    rit(G.tak(SKYLTNAMN(), blink), sx(GEO.BX - 4), sy(ty - GEO.TAK - GEO.SKYLT + 10 + lyft));
-  } else { if(lyft) g.restore(); rit(G.tak(SKYLTNAMN(), blink), sx(GEO.BX - 4), sy(topp - GEO.TAK - GEO.SKYLT + 3 + lyft)); }
+    rit(VG('tak')(SKYLTNAMN(), blink), sx(GEO.BX - 4), sy(ty - GEO.TAK - GEO.SKYLT + 10 + lyft));
+  } else { if(lyft) g.restore(); rit(VG('tak')(SKYLTNAMN(), blink), sx(GEO.BX - 4), sy(topp - GEO.TAK - GEO.SKYLT + 3 + lyft)); }
   if(T.vaxer && vp < 1){ const y = sy(topp - (S.stj >= 5 ? GEO.TERR - 10 : 0) + lyft); for(let i = 0; i < 9; i++) rit(G.damm(Math.floor(T.t * 8 + i) % 3), sx(GEO.BX + 6 + i * 17) + Math.sin(T.t * 9 + i * 2) * 6, y - 8 + Math.cos(T.t * 7 + i) * 6); }
   if(fest()) ritaFest();
   ritaFx();
@@ -749,8 +781,16 @@ function ritaHimmel(hh){
   if(n === 2){ for(let i = 0; i < 40; i++){ const x = (i * 73) % WB, y = (i * 41) % Math.max(60, hh - 90); if((i * 7 + Math.floor(t * 1.5)) % 9){ g.fillStyle = i % 4 ? '#e8e4ff' : '#fff4b8'; g.fillRect(x * 2, yT + y * 2, 2, 2); } } rit(G.mane(), (WB - 32) * 2, sy(-96)); }
   // molnen driver, måsarna flyger och havet glittrar
   for(let i = 0; i < 4; i++){ const x = ((t * (2.2 + i * 0.7) + i * 83) % (WB + 60)) - 50; rit(G.molnbit(i % 3), x * 2, yT + 40 + i * 92, n === 2 ? 0.35 : 0.9); }
+  if(fjall()) return ritaFjall(yT, hh);
   for(let i = 0; i < 3; i++){ const x = WB + 20 - ((t * 9 + i * 14) % (WB + 60)); rit(G.mas(Math.floor(t * 5 + i) % 2), x * 2, yT + 130 + i * 18 + Math.sin(t + i) * 8); }
   for(let i = 0; i < 26; i++){ const x = ((i * 29 + Math.floor(t * 3) * (i % 2 ? 1 : -1) + 400) % WB), y = 3 + (i * 7) % 20; if((Math.floor(t * 2.5) + i) % 3){ g.fillStyle = i % 3 ? 'rgba(232,246,244,.75)' : 'rgba(255,240,176,.85)'; g.fillRect(x * 2, yHav + y * 2, 4 + (i % 3) * 2, 2); } }
+}
+// snön faller, och stolarna går på liften när den är köpt: en stol i backen per nivå
+function ritaFjall(yT, hh){
+  const t = T.t, n = S.pers.lift || 0;
+  if(n){ const x0 = sx(150), y0 = sy(-60), x1 = W + 20, y1 = sy(-112), lx = (p) => x0 + (x1 - x0) * p, ly = (p) => y0 + (y1 - y0) * p; g.fillStyle = '#4c3c48'; for(let x = x0; x < x1; x += 2) g.fillRect(x, jamn(ly((x - x0) / (x1 - x0))), 2, 2);
+    rit(FJ.liftstolpe(), sx(174), sy(-74)); for(let i = 0; i < n; i++){ const p = (t * 0.05 + i / n) % 1; rit(FJ.liftstol(i % 3), lx(p) - 14, ly(p)); } }
+  for(let i = 0; i < 46; i++){ const f = 14 + (i % 5) * 5, x = (i * 53 + Math.sin(t * 0.7 + i) * 7 + t * (i % 3) * 3) % (WB + 8) - 4, y = (i * 37 + t * f) % (hh - 18); rit(FJ.flinga(i % 4 === 0 ? 1 : 0), x * 2, yT + y * 2, 0.95); }
 }
 // byggdammet, hammaren och dörrarna som öppnas
 function ritaFx(){
@@ -766,7 +806,7 @@ function ritaVaning(k){
   rit(G.trapphus(k), sx(GEO.TRAPP), sy(top));
   if(k === 0){
     const jul = new Date().getMonth() === 11;
-    rit(G.lobbyVagg(jul), sx(GEO.TRAPP + GEO.TRAPPB + 2), sy(top));
+    rit(VG('lobbyVagg')(jul, Math.floor(T.t * 5)), sx(GEO.TRAPP + GEO.TRAPPB + 2), sy(top));
     rit(G.vaxt(0), sx(20), sy(-23));
     if(fest()) rit(G.balbord(), sx(122), sy(-25)); else rit(G.soffa(), sx(125), sy(-15));
     if(jul) rit(G.julgran(), sx(104), sy(-33));
@@ -793,7 +833,7 @@ function ritaVaning(k){
 function ritaRum(id, x, top, bot){
   const rum = S.rum[id], n = rum.niva, tema = S.tema[id] || null, hav = rutaFor(id).p === 2, rl = rumLage(id);
   const v = (rutaFor(id).k + rutaFor(id).p) % 3;
-  rit(G.rumVagg(n, tema, hav, v), sx(x), sy(top));
+  rit(VG('rumVagg')(n, tema, hav, v), sx(x), sy(top));
   const golv = bot - 1;
   const sangC = G.sang(n, tema, rl.lage === 'smutsig' || rl.lage === 'stadas' ? 1 : 0, v);
   const bx = x, by = golv - sangC.height + 1;
@@ -839,7 +879,7 @@ function ritaAnl(id, x, top, bot){
   const a = ANL[id], k = S.anl[id], fi = Math.floor(T.t * 2);
   const ruta = () => yta(sx(x), sy(top), GEO.SB * 2, (bot - top) * 2, () => { T.modal = 'anl'; T.mdata = { id }; ljud('klick'); }, 'anl' + id);
   if(k && k.klar){
-    rit(id === 'restaurang' ? G.restaurang(fi) : id === 'pool' ? G.poolhall(fi) : G.spa(fi), sx(x), sy(top));
+    rit(VG(id === 'restaurang' ? 'restaurang' : id === 'pool' ? 'poolhall' : 'spa')(fi), sx(x), sy(top));
     if(id === 'restaurang') FIG.rita(g, LOOK.kock, 'idle', 0, Math.floor(T.t * 4), sx(x + 31), sy(bot - 4)); if(id === 'restaurang') rit(G.restDisk(fi), sx(x + 20), sy(bot - 20));
     if(k.utb) G.matare(g, sx(x + 4), sy(top + 2), 34, 4, 1 - (k.utb.slut - NU()) / 1000 / byggTid(id), 'gul');
     ruta(); return;
@@ -889,7 +929,7 @@ function ritaHUD(){
   // gåvan och menyn
   const gx = W - 8 - 48 - 4 - 48;
   const ord = (t, x, farg) => { let z = 11; while(z > 9 && textBredd(t, z, true) > 46) z--; txt(t, x + 24, y + 38, { size: z, bold: true, align: 'center', farg, max: 48, kant: farg === '#52301e' ? null : '#52301e' }); };
-  knapp(gx, y, 48, 52, '', () => { T.modal = 'gava'; T.mscroll = 0; T.gflik = dagensGava() || festGava() ? 'gava' : [...Object.keys(TYPER), 'vip'].some(t => bokFull(t) && !S.bokTagen?.[t]) ? 'bok' : 'uppd'; ljud('klick'); }, { ikon: 'gava', farg: gavaPrick() ? 'gul' : 'tra', id: 'hudgava', dy: -7 }); ord(L(['Gift', 'Gåva']), gx, gavaPrick() ? '#52301e' : '#fff8ec');
+  knapp(gx, y, 48, 52, '', () => { T.modal = 'gava'; T.mscroll = 0; T.gflik = dagensGava() || festGava() ? 'gava' : [...Object.keys(TYPER), 'vip'].some(t => bokFull(t) && !S.bokTagen?.[bokTyp(t)]) ? 'bok' : 'uppd'; ljud('klick'); }, { ikon: 'gava', farg: gavaPrick() ? 'gul' : 'tra', id: 'hudgava', dy: -7 }); ord(L(['Gift', 'Gåva']), gx, gavaPrick() ? '#52301e' : '#fff8ec');
   if(gavaPrick() && S.guide.klar) rit(G.prick(), gx + 36, y - 2);
   knapp(W - 8 - 48, y, 48, 52, '', () => { T.modal = 'meny'; ljud('klick'); }, { ikon: 'meny', farg: 'tra', id: 'hudmeny', dy: -7 }); ord(L(['Menu', 'Meny']), W - 56, '#fff8ec');
   // turbo
@@ -900,19 +940,19 @@ function ritaBotten(){
   const y0 = MALY - 6; g.fillStyle = '#56321e'; g.fillRect(0, y0, W, H - y0); g.fillStyle = '#7c4a2a'; g.fillRect(0, y0, W, 4); g.fillStyle = '#a46a3a'; g.fillRect(0, y0, W, 2);
   // målet
   const m = aktuellaMal(), mw = W - 16, kort = (v) => v < 1000 ? String(Math.floor(v)) : (v / 1000).toFixed(v % 1000 ? 1 : 0).replace('.0', '') + 'K';
-  if(S.stj >= 5 && S.femKlar){ rit(G.pergament(mw >> 1, 22), 8, MALY); rit(G.ikon('kronor'), 12, MALY + 6); txt(L(['Five stars! New hotels are coming in an update.', 'Fem stjärnor! Nya hotell kommer i en uppdatering.']), 48, MALY + 22, { size: 13, bold: true, max: mw - 50 }); }
+  if(S.stj >= 5 && S.femKlar){ rit(G.pergament(mw >> 1, 22), 8, MALY); rit(G.ikon('kronor'), 12, MALY + 6); txt(hotellTva() ? L(['Five stars! Tap to travel between your hotels.', 'Fem stjärnor! Tryck för att resa mellan hotellen.']) : L(['Five stars! {0} is open: tap here.', 'Fem stjärnor! {0} har öppnat: tryck här.'], HOTELLNAMN(2)), 48, MALY + 22, { size: 13, bold: true, max: mw - 50 }); }
   else { const bw = jamn((mw - (m.length - 1) * 4) / m.length);
     m.forEach((x, i) => { const [v, n] = malVarde(x), ok = v >= n, bx = 8 + i * (bw + 4);
       rit(G.pergament(bw >> 1, 22), bx, MALY); rit(G.ikon(ok ? 'bock' : malIkon(x)), bx + 2, MALY + 6);
       let z = 13; const t = `${kort(Math.min(v, n))}/${kort(n)}`; while(z > 10 && textBredd(t, z, true) > bw - 42) z--;
       txt(t, bx + 36 + (bw - 42) / 2, MALY + 15, { size: z, bold: true, align: 'center' }); G.matare(g, bx + 36, MALY + 26, (bw - 44) >> 1, 5, v / n, ok ? 'gron' : 'gul'); }); }
-  yta(8, MALY, mw, 44, () => { T.modal = 'guiden'; ljud('klick'); }, 'malrad');
+  yta(8, MALY, mw, 44, () => { T.modal = S.stj >= 5 && S.femKlar ? 'hotell' : 'guiden'; ljud('klick'); }, 'malrad');
   // knapparna
   const nav = [['hammare', L(['Build', 'Bygg']), 'bygg'], ['personal', L(['Staff', 'Personal']), 'personal'], ['butik', L(['Shop', 'Butik']), 'butik']];
   nav.forEach(([ik, t, mod], i) => { const r = navRuta(i);
     knapp(r.x, r.y, r.w, r.h, t, () => { T.modal = mod; T.mscroll = 0; ljud('klick'); if(mod === 'butik'){ T.mflik = 'kop'; PF.h('butik_oppnad', { plats: 'nav' }); } if(mod === 'bygg') T.bflik = 'bygg'; if(mod === 'bygg' && S.guide.steg === 4 && !S.guide.klar) guideNasta(); }, { ikon: ik, farg: mod === 'butik' ? 'gul' : 'gron', id: 'nav' + mod, size: 15 });
     if(mod === 'bygg' && (ledigaRutor().some(() => S.mynt >= rumPris()) || agda().some(id => uppgPris(id) && S.mynt >= uppgPris(id) || detPris(id) && S.mynt >= detPris(id)))) rit(G.prick(), r.x + r.w - 14, r.y - 2);
-    if(mod === 'personal' && Object.keys(PERS).some(k => S.pers[k] < PERS[k].max && S.mynt >= persPris(k) && !(k === 'kock' && !anlKlar('restaurang')) && !(k === 'stadfart' && !S.pers.stad) && !(k === 'bo' && (S.stj < 2 || S.ager.valkomst)))) rit(G.prick(), r.x + r.w - 14, r.y - 2);
+    if(mod === 'personal' && Object.keys(PERS).some(k => persKvar(k) && (S.pers[k] || 0) < PERS[k].max && S.mynt >= persPris(k) && !(k === 'kock' && !anlKlar('restaurang')) && !(k === 'stadfart' && !S.pers.stad) && !(k === 'bo' && (S.stj < 2 || S.ager.valkomst)))) rit(G.prick(), r.x + r.w - 14, r.y - 2);
   });
 }
 
@@ -967,7 +1007,7 @@ function flikar(l, vald, valj){ const R = MR.inre, fw = jamn((R.w - (l.length - 
   l.forEach(([k, t], i) => knapp(R.x + i * (fw + 6), R.y - 4, fw, 38, t, () => { valj(k); T.mscroll = 0; ljud('klick'); }, { farg: vald === k ? 'gul' : 'tra', id: 'flik' + k, size: l.length > 2 ? 13 : 14 }));
   MR.inre = { x: R.x, y: R.y + 44, w: R.w, h: R.h - 44 }; }
 // rummet som bild. s = 1 (som i huset) eller 2 (närbild)
-function rumBild(id, x, y, s = 1){ const n = S.rum[id].niva, r = rutaFor(id), v = (r.k + r.p) % 3, tema = S.tema[id] || null, c = G.rumVagg(n, tema, r.p === 2, v), b = G.sang(n, tema, 0, v), z = 2 * s;
+function rumBild(id, x, y, s = 1){ const n = S.rum[id].niva, r = rutaFor(id), v = (r.k + r.p) % 3, tema = S.tema[id] || null, c = VG('rumVagg')(n, tema, r.p === 2, v), b = G.sang(n, tema, 0, v), z = 2 * s;
   g.drawImage(c, jamn(x), jamn(y), c.width * z, c.height * z); g.drawImage(b, jamn(x), jamn(y) + (GEO.VAN - GEO.BJALK - b.height) * z, b.width * z, b.height * z); }
 
 function ritaModal(){
@@ -978,6 +1018,7 @@ function ritaModal(){
   if(m === 'butik') return mButik();
   if(m === 'guiden') return mGuiden();
   if(m === 'meny') return mMeny();
+  if(m === 'hotell') return mHotell();
   if(m === 'fler') return mFler();
   if(m === 'gava') return mGava();
   if(m === 'valkommen') return mValkommen();
@@ -1054,7 +1095,8 @@ function mPersonal(){
   rader.push(rd('rec', S.pers.rec ? L(['Checks in a guest every {0} s.', 'Checkar in en gäst var {0}:e s.'], REC_TAKT[S.pers.rec]) : L(['Checks in guests by herself, also while you are away.', 'Checkar in gästerna själv, även när du är borta.'])));
   rader.push(rd('stad', L(['Each one cleans a room by herself.', 'Var och en städar ett rum själv.'])));
   rader.push(rd('stadfart', L(['The housekeepers clean faster.', 'Städarna städar fortare.']), S.pers.stad ? null : L(['Hire a housekeeper first.', 'Anställ en städare först.'])));
-  rader.push(rd('kock', L(['+10% on every bill per level.', '+10 % på varje nota per nivå.']), anlKlar('restaurang') ? null : L(['Build the restaurant first.', 'Bygg restaurangen först.'])));
+  rader.push(rd('kock', L(['+10% on every bill per level.', '+10 % på varje nota per nivå.']), anlKlar('restaurang') ? null : fjall() ? L(['Build the tavern first.', 'Bygg krogen först.']) : L(['Build the restaurant first.', 'Bygg restaurangen först.'])));
+  if(fjall()) rader.push(rd('lift', L(['+{0}% on every bill per level. Skiers love it.', '+{0} % på varje nota per nivå. Skidåkarna älskar den.'], Math.round(LIFT_BONUS * 100))));
   if(S.ager.valkomst) rader.push((x, y, w) => rad(x, y, w, 'vaska', L(PERS.bo.namn), L(['Checks in guests and carries the bags. From the Welcome Bag.', 'Checkar in gäster och bär väskorna. Från Välkomstväskan.']), null, null, { h: 76 }));
   else rader.push(rd('bo', L(['Checks in a guest every 3 s, guests walk faster and tip 10% more.', 'Checkar in en gäst var 3:e s, gästerna går fortare och ger 10 % dricks.']), S.stj >= 2 ? null : L(['Can be hired at 2 stars.', 'Kan anställas vid 2 stjärnor.'])));
   if(S.ager.femstjarne) rader.push((x, y, w) => rad(x, y, w, 'personal', L(['Vera, manager assistant', 'Vera, chefsassistent']), L(['Upgrades the cheapest room by herself.', 'Uppgraderar det billigaste rummet själv.']), null, null, { h: 76 }));
@@ -1102,7 +1144,7 @@ function mGuiden(){
     const delar = [k > 0 ? L(['floor {0}', 'våning {0}'], k) : null, anl ? gemen(L(anl.namn)) : null, typ ? gemen(L(typ.namn)) : null].filter(Boolean).join(', ');
     rader.push((x, y, w) => rad(x, y, w, S.stj >= s ? 'stjarna' : 'stjarnaTom', L(['{0} stars', '{0} stjärnor'], s), delar, null, null, { h: 52 }));
   }
-  rader.push((x, y, w) => rad(x, y, w, 'karta', L(['New hotels', 'Nya hotell']), L(['Mountain lodge, desert oasis and ice palace: coming in an update.', 'Fjällstuga, ökenoas och isslott: kommer i en uppdatering.']), null, null, { h: 58 }));
+  rader.push(H_(76, (x, y, w) => rad(x, y, w, fjall() ? 'hav' : 'fjall', HOTELLNAMN(fjall() ? 1 : 2), tvaOppet() ? L(['Travel between your hotels.', 'Res mellan dina hotell.']) : L(['Opens when {0} has the top rating.', 'Öppnas när {0} har högsta betyget.'], HOTELLNAMN(1)), tvaOppet() ? '›' : null, tvaOppet() ? () => { T.modal = 'hotell'; } : null, { h: 70, kbw: 60, farg: 'gul', id: 'ghotell' })));
   lista(rader, 60);
 }
 function mMeny(){
@@ -1113,6 +1155,7 @@ function mMeny(){
   rader.push(vxl('ljud', L(['Sounds', 'Ljud']), inst.effekter, () => sattLjud('effekter', !inst.effekter), 'mljud'));
   rader.push(vxl('notis', L(['Notifications', 'Notiser']), PF.notisPa(), () => PF.satNotis(!PF.notisPa()), 'mnotis'));
   rader.push((x, y, w) => rad(x, y, w, 'sprak', L(['Language', 'Språk']), '', langName(), () => { T.modal = 'sprak'; T.mscroll = 0; }, { farg: 'tra', h: 52, kbw: 120, id: 'msprak' }));
+  if(tvaOppet()) rader.push((x, y, w) => rad(x, y, w, 'karta', L(['My hotels', 'Mina hotell']), '', '›', () => { T.modal = 'hotell'; T.mscroll = 0; }, { farg: 'gul', h: 52, kbw: 60, id: 'mhotell' }));
   rader.push((x, y, w) => rad(x, y, w, 'kompis', L(['Friends', 'Kompisar']), '', '›', () => { T.modal = 'kompisar'; T.mscroll = 0; PF.vanner?.lista?.(); }, { farg: 'tra', h: 52, kbw: 60, id: 'mkomp' }));
   if(GC.finns()) rader.push((x, y, w) => rad(x, y, w, 'kronor', 'Game Center', '', '›', () => { GC.visa(); PF.h('gamecenter'); }, { farg: 'tra', h: 52, kbw: 60, id: 'mgc' }));
   rader.push((x, y, w) => rad(x, y, w, 'spel', L(['More games from 8bitcat', 'Fler spel från 8bitcat']), '', '›', () => { T.modal = 'fler'; T.mscroll = 0; }, { farg: 'tra', h: 52, kbw: 60, id: 'mfler' }));
@@ -1123,6 +1166,18 @@ function mMeny(){
   rader.push((x, y, w) => rad(x, y, w, 'info', L(['Privacy and support', 'Integritet och support']), '', '›', () => PF.oppna(PF.integritetUrl()), { farg: 'tra', h: 52, kbw: 60, id: 'minteg' }));
   rader.push((x, y, w) => txt('Hotel Tycoon: Pixel Resort ' + VERSION + ' · 8bitcat', x + w / 2, y + 26, { size: 11, align: 'center', farg: '#9c7a48' }));
   lista(rader, 56);
+}
+// hotellen som vykort: stjärnor, kassa och en knapp som reser dit
+function mHotell(){
+  ruta(L(['My hotels', 'Mina hotell']), 470); const R = MR.inre, nu = S.hotell || 1;
+  [1, 2].forEach((n, i) => { const y = R.y + 2 + i * 206, d = hotellData(n), k = FJ.vykort(n), ny = n === 2 && !hotellTva();
+    rit(G.pergament(R.w >> 1, 99), R.x, y); g.fillStyle = '#7c4a2a'; g.fillRect(R.x + 8, y + 8, 148, 96); rit(k, R.x + 10, y + 10);
+    txt(HOTELLNAMN(n), R.x + 168, y + 22, { size: ryms(HOTELLNAMN(n), R.w - 176, 17), bold: true, max: R.w - 176 });
+    const st = d?.stj || 0; for(let q = 0; q < 5; q++) rit(G.ikon(q < st ? 'stjarna' : 'stjarnaTom'), R.x + 164 + q * 24, y + 34);
+    if(d){ rit(G.ikon('mynt'), R.x + 164, y + 70); txt(fmt(d.mynt), R.x + 200, y + 86, { size: 15, bold: true, max: R.w - 210 }); } else txtBryt(L(['Snow, a sauna and a ski lift.', 'Snö, bastu och skidlift.']), R.x + 168, y + 78, R.w - 176, { size: 13, rad: 16 });
+    txt(n === nu ? L(['You are here', 'Du är här']) : d ? L(['Earning while you are away', 'Tjänar pengar medan du är borta']) : L(['Its own coins, staff and guests', 'Egen kassa, personal och gäster']), R.x + 12, y + 124, { size: 13, farg: '#74482c', max: R.w - 24 });
+    if(n === nu) knapp(R.x + 8, y + 140, R.w - 16, 48, L(['Stay here', 'Stanna här']), stang, { farg: 'tra', id: 'hotell' + n, size: 15 });
+    else knapp(R.x + 8, y + 140, R.w - 16, 48, ny ? L(['Open {0}', 'Öppna {0}'], HOTELLNAMN(n)) : L(['Travel to {0}', 'Res till {0}'], HOTELLNAMN(n)), () => { T.modal = null; T.mdata = null; bytHotell(n); }, { farg: 'gul', id: 'hotell' + n, ikon: 'buss', size: 15 }); });
 }
 function mSprak(){
   ruta(L(['Language', 'Språk']), H);
@@ -1149,7 +1204,8 @@ function mKompisar(){
 }
 // ================= besök hos en kompis =================
 // Kompisens hotell ritas av samma scen med S och T utbytta (hos). Ens eget hotell går vidare under tiden.
-const minBild = () => ({ s: S.stj, r: Object.fromEntries(agda().map(id => [id, [S.rum[id].niva, detaljer(id)]])), a: Object.fromEntries(Object.keys(ANL).filter(anlKlar).map(id => [id, anlNiva(id)])), t: S.tema || {}, p: [S.pers.rec, S.pers.stad, harBo() ? 1 : 0], g: S.gaster });
+const minBild = () => { const D = hotellData(1), S0 = S; if(D !== S0) S = Object.assign({ ager: S0.ager, hotell: 1 }, D); try { return minBild0(); } finally { S = S0; } };
+const minBild0 = () => ({ s: S.stj, r: Object.fromEntries(agda().map(id => [id, [S.rum[id].niva, detaljer(id)]])), a: Object.fromEntries(Object.keys(ANL).filter(anlKlar).map(id => [id, anlNiva(id)])), t: S.tema || {}, p: [S.pers.rec, S.pers.stad, harBo() ? 1 : 0], g: S.gaster });
 let hos = null;
 function kompisLage(kod, r){
   const h = r.hotell, slump = fro(+kod || 1), typer = Object.keys(TYPER).filter(t => TYPER[t].stj <= h.s), typ = () => typer[(slump() * typer.length) | 0], s = nytt(), t = { ...T, t: 0, gaster: [], ko: [], rum: {}, buss: { x: 400, lage: 'borta', t: 0 }, flyt: [], stadare: [], fx: [], vaxer: null, invig: [], cam: 0, camMal: null, ring: 0 };
@@ -1244,22 +1300,22 @@ function mUppdrag(){
 }
 function mBok(){
   const typer = Object.keys(TYPER), rader = [];
-  for(const t of typer) rader.push(H_(118, (x, y, w) => { const tr = TYPER[t], sett = S.stj >= tr.stj, n = BOKRAD.filter(v => S.bok?.[t + ':' + v]).length, full = bokFull(t), tagen = S.bokTagen?.[t];
+  for(const t of typer) rader.push(H_(118, (x, y, w) => { const tr = TYPER[t], sett = S.stj >= tr.stj, kt = bokTyp(t), n = BOKRAD.filter(v => S.bok?.[kt + ':' + v]).length, full = bokFull(t), tagen = S.bokTagen?.[kt];
     rit(G.pergament(w >> 1, 56), x, y); txt(sett ? L(tr.namn) : '? ? ?', x + 10, y + 15, { size: 14, bold: true, max: w - 130 });
     if(tagen) rit(G.ikon('bock'), x + w - 40, y); else if(!full) txt(sett ? `${n} / 6 · +${BOK_DIA}` : L(['{0} stars', '{0} stjärnor'], tr.stj), x + w - (sett ? 38 : 10), y + 15, { size: 12, align: 'right', farg: '#74482c' }); if(!tagen && !full && sett) rit(G.ikon('diamant'), x + w - 38, y - 1);
     if(full && !tagen) knapp(x + w - 122, y + 1, 114, 32, '+' + BOK_DIA, () => taSida(t), { ikon: 'diamant', farg: 'gul', id: 'bok' + t, size: 14 });
-    const bw = jamn((w - 16) / 6); BOKRAD.forEach((v, i) => { const har = S.bok?.[t + ':' + v], bx = x + 8 + i * bw; rit(G.frimarke(har ? (i + typer.indexOf(t)) % 6 : -1), bx + (bw - 48) / 2, y + 34);
-      if(har){ if(v === 'besok'){ g.save(); g.beginPath(); g.rect(bx + (bw - 48) / 2 + 6, y + 40, 36, 40); g.clip(); FIG.rita(g, bokLook(t), 'idle', 0, 0, bx + bw / 2, y + 107); g.restore(); } else rit(G.ikon(ONSKAN[v].ikon), bx + bw / 2 - 16, y + 44); if(S.bokNy === t + ':' + v && Math.floor(T.t * 3) % 2) rit(G.prick(), bx + bw - 18, y + 32); }
+    const bw = jamn((w - 16) / 6); BOKRAD.forEach((v, i) => { const har = S.bok?.[kt + ':' + v], bx = x + 8 + i * bw; rit(G.frimarke(har ? (i + typer.indexOf(t)) % 6 : -1), bx + (bw - 48) / 2, y + 34);
+      if(har){ if(v === 'besok'){ g.save(); g.beginPath(); g.rect(bx + (bw - 48) / 2 + 6, y + 40, 36, 40); g.clip(); FIG.rita(g, bokLook(t), 'idle', 0, 0, bx + bw / 2, y + 107); g.restore(); } else rit(G.ikon(ONSKAN[v].ikon), bx + bw / 2 - 16, y + 44); if(S.bokNy === kt + ':' + v && Math.floor(T.t * 3) % 2) rit(G.prick(), bx + bw - 18, y + 32); }
       else rit(G.ikon(v === 'besok' ? 'personal' : ONSKAN[v].ikon), bx + bw / 2 - 16, y + 44, 0.22);
-      yta(bx, y + 34, bw, 72, () => { if(har){ T.bokVal = t + ':' + v; S.bokNy = null; } ljud('klick'); }, 'fri' + t + v); }); }));
+      yta(bx, y + 34, bw, 72, () => { if(har){ T.bokVal = kt + ':' + v; S.bokNy = null; } ljud('klick'); }, 'fri' + t + v); }); }));
   // de kända gästerna: 14 frimärken i två rader
   rader.unshift(H_(194, (x, y, w) => { const n = KANDA.filter((_, i) => S.bok?.['vip:' + i]).length, full = kandFull(), tagen = S.bokTagen?.vip; rit(G.pergament(w >> 1, 56), x, y); rit(G.pergament(w >> 1, 37), x, y + 112); rit(G.ikon('kronor'), x + 6, y - 1); txt(L(['Famous guests', 'Kända gäster']), x + 42, y + 15, { size: 14, bold: true, max: w - 170 });
     if(full && !tagen) knapp(x + w - 122, y + 1, 114, 32, '+' + BOK_DIA, () => taSida('vip'), { ikon: 'diamant', farg: 'gul', id: 'bokvip', size: 14 }); else if(tagen) rit(G.ikon('bock'), x + w - 40, y); else { txt(`${n} / ${KANDA.length} · +${BOK_DIA}`, x + w - 38, y + 15, { size: 12, align: 'right', farg: '#74482c' }); rit(G.ikon('diamant'), x + w - 38, y - 1); }
     const bw = Math.floor((w - 12) / 7); KANDA.forEach((_, i) => { const har = S.bok?.['vip:' + i], bx = x + 6 + (i % 7) * bw + (bw - 48) / 2, by = y + 34 + (i / 7 | 0) * 84; rit(G.frimarke(har ? 2 : -1), bx, by); if(har){ g.save(); g.beginPath(); g.rect(bx + 6, by + 6, 36, 46); g.clip(); FIG.rita(g, kandLook(i), 'idle', 0, 0, bx + 24, by + 74); g.restore(); } else txt('?', bx + 24, by + 30, { size: 18, bold: true, align: 'center', farg: '#c8b48c' });
       yta(bx, by, 48, 60, () => { if(har){ T.bokVal = 'vip:' + i; S.bokNy = null; } ljud('klick'); }, 'frivip' + i); }); }));
-  const val = T.bokVal || S.bokNy || Object.keys(S.bok || {}).pop();
+  const hit = (k) => k && (k.startsWith('vip') || k.startsWith('f_') === fjall()) ? k : null, val = hit(T.bokVal) || hit(S.bokNy) || Object.keys(S.bok || {}).filter(hit).pop();
   rader.unshift(H_(72, (x, y, w) => { if(val && val.startsWith('vip')){ const i = +val.slice(4); txtBryt(L(['{0} has stayed here.', '{0} har bott här.'], KANDA[i]), x + 6, y + 12, w - 12, { size: 14, bold: true }); txt(L(['A new famous guest arrives every day.', 'Varje dag kommer en ny känd gäst.']), x + 6, y + 46, { size: 12, farg: '#74482c', max: w - 12 }); }
-    else if(val){ const [t, v] = val.split(':'); txtBryt('”' + L(HALSNING[v]) + '”', x + 6, y + 12, w - 12, { size: 14, bold: true, rad: 18 }); txt('– ' + L(TYPER[t].namn), x + w - 8, y + 54, { size: 12, align: 'right', farg: '#74482c' }); }
+    else if(val){ const [t, v] = val.replace('f_', '').split(':'); txtBryt('”' + L((fjall() ? HALSNING2 : HALSNING)[v]) + '”', x + 6, y + 12, w - 12, { size: 14, bold: true, rad: 18 }); txt('– ' + L(TYPER[t].namn), x + w - 8, y + 54, { size: 12, align: 'right', farg: '#74482c' }); }
     else txtBryt(L(['Every new kind of guest and every wish met gives a stamp.', 'Varje ny gästsort och varje uppfylld önskan ger ett frimärke.']), x + 6, y + 12, w - 12, { size: 13 }); }));
   lista(rader);
 }
@@ -1365,10 +1421,10 @@ function mStjarna(){
   knapp(R.x, R.y + R.h - 50, R.w, 46, L(['Great!', 'Härligt!']), () => { stang(); T.cam = T.maxCam; }, { farg: 'gul', id: 'stjok' });
 }
 function mBelon(){
-  const d = T.mdata, bild = d.anl && d.anl !== 'takterrass', bh = bild ? 160 : 108;
+  const d = T.mdata, bild = d.kort || d.anl && d.anl !== 'takterrass', bh = d.kort ? 192 : bild ? 160 : 108;
   ruta(d.titel, 116 + bh + (d.stort ? 54 : 0) + (d.text ? 20 + (d.stort ? 0 : antalRader(d.text, Math.min(W - 20, 380) - 40, 14) * 18) : 0) + (d.harnast ? 26 : 0), { lasa: true });
   const R = MR.inre, hopp = jamn(Math.abs(Math.sin(T.t * 2.5)) * 6); let y = R.y + 2;
-  if(bild){ const c = d.anl === 'restaurang' ? G.restaurang(Math.floor(T.t * 2)) : d.anl === 'pool' ? G.poolhall(Math.floor(T.t * 2)) : G.spa(Math.floor(T.t * 2)), bx = jamn(R.x + R.w / 2 - c.width * 2); g.fillStyle = '#7c4a2a'; g.fillRect(bx - 4, y, c.width * 4 + 8, c.height * 4 + 8); g.drawImage(c, bx, y + 4, c.width * 4, c.height * 4); }
+  if(bild){ const c = d.kort ? FJ.vykort(d.kort) : VG(d.anl === 'restaurang' ? 'restaurang' : d.anl === 'pool' ? 'poolhall' : 'spa')(Math.floor(T.t * 2)), bx = jamn(R.x + R.w / 2 - c.width * 2); g.fillStyle = '#7c4a2a'; g.fillRect(bx - 4, y, c.width * 4 + 8, c.height * 4 + 8); g.drawImage(c, bx, y + 4, c.width * 4, c.height * 4); }
   else { const c = G.ikon(d.ikon); g.drawImage(c, jamn(R.x + R.w / 2 - c.width * 3), y + 6 - hopp, c.width * 6, c.height * 6); }
   y += bh + 14;
   if(d.stort){ const l = d.stort, tot = l.reduce((n, [ik, t]) => n + (ik ? 36 : 0) + textBredd(t, 28, true) + 18, -18); let x = R.x + (R.w - tot) / 2; for(const [ik, t] of l){ if(ik){ rit(G.ikon(ik), x, y + 2); x += 36; } x += txt(t, x, y + 18, { size: 28, bold: true, farg: '#a87020' }) + 18; } y += 48; }
@@ -1463,6 +1519,7 @@ function ruta0(){
   ritaScen();
   // receptionen går att trycka på (disken och kön)
   yta(sx(26), sy(-36), (GEO.KO0 + 3 - 26) * 2 + 40, 76, () => checkaIn('du'), 'disk');
+  if(tvaOppet() && T.buss.lage === 'borta') yta(sx(176), sy(-38), 44, 84, () => { T.modal = 'hotell'; ljud('klick'); }, 'hallplats');
   ritaBotten();
   ritaHUD();
   ritaVag(); }
@@ -1479,7 +1536,8 @@ function ruta0(){
 }
 
 // läget som Game Center får: var 30:e sekund och när appen läggs undan
-const gcLage = () => ({ gaster: S.gaster, stj: S.stj, rum: agda().length, niva: Math.max(...agda().map(id => S.rum[id].niva)), pool: anlKlar('pool'), vip: KANDA.filter((_, i) => S.bok?.['vip:' + i]).length, sida: Math.max(0, ...Object.keys(TYPER).map(t => BOKRAD.filter(v => S.bok?.[t + ':' + v]).length)), nojda: S.nojda, vecka: S.gVecka?.v === GC.vecka() ? S.gVecka.n : 0, stjarnor: S.stj });
+const gcLage = () => { const h = [1, 2].map(hotellData).filter(Boolean), m = (f) => Math.max(...h.map(f)), sidor = Object.keys(S.bok || {}).reduce((o, k) => { const t = k.split(':')[0]; if(t !== 'vip') o[t] = (o[t] || 0) + 1; return o; }, {});
+  return { gaster: h.reduce((n, d) => n + d.gaster, 0), stj: m(d => d.stj), rum: m(d => Object.keys(d.rum).length), niva: m(d => Math.max(...Object.values(d.rum).map(r => r.niva))), pool: h.some(d => d.anl.pool?.klar), vip: KANDA.filter((_, i) => S.bok?.['vip:' + i]).length, sida: Math.max(0, ...Object.values(sidor)), nojda: h.reduce((n, d) => n + d.nojda, 0), vecka: S.gVecka?.v === GC.vecka() ? S.gVecka.n : 0, stjarnor: h.reduce((n, d) => n + d.stj, 0) }; };
 const synkaGC = () => { if(S.guide.klar) GC.synka(gcLage()); };
 
 // ================= start =================
@@ -1496,11 +1554,11 @@ async function start(){
   spara();
   PF.startaButik(() => {}); PF.startaFramhavda((k) => { PF.h('framhavt_kop', { plats: k }); kopIAP(k, 'appstore'); });
   setTimeout(synkaGC, 4000); setInterval(synkaGC, 30000); document.addEventListener('visibilitychange', () => { if(document.hidden) synkaGC(); });
-  PF.startaNotiser({ lage: () => { const tak = (S.ager.guldnyckel || S.ager.femstjarne ? 24 : 8) * 3600e3; return { kassaFull: S.guide.klar && (S.pers.rec || harBo()) ? NU() + tak : null, hotell: HOTELL(), byggen: Object.keys(S.anl).map(id => [id, pagar(id)]).filter(([, b]) => b).map(([id, b]) => ({ t: b.slut, namn: L(ANL[id].namn) })) }; },
+  PF.startaNotiser({ lage: () => { const tak = (S.ager.guldnyckel || S.ager.femstjarne ? 24 : 8) * 3600e3; return { kassaFull: S.guide.klar && (S.pers.rec || harBo()) ? NU() + tak : null, hotell: HOTELL(), byggen: [1, 2].flatMap(n => { const d = hotellData(n); return !d ? [] : Object.keys(d.anl).map(id => [id, d.anl[id]]).map(([id, a]) => [id, !a.klar ? a : a.utb]).filter(([, b]) => b).map(([id, b]) => ({ t: b.slut, hotell: HOTELLNAMN(n), namn: L(n === 2 ? ANL2[id].namn : ANLNAMN1[id]) })); }) }; },
     serverInfo: () => ({ stjarnor: S.stj, svit: S.dag.svit, hotell: BESOK_PA && S.guide.klar ? minBild() : null, gavor: BESOK_PA ? faGavor : null, idag: S.gIdag && S.gIdag.d === dagNyckel() ? Math.min(99, S.gIdag.n) : 0 }), oppnad: () => {} });
   PF.startaUppdatering();
   if(!T.modal && S.guide.klar && dagensGava()) setTimeout(() => { if(!T.modal){ T.modal = 'gava'; T.gflik = 'gava'; } }, 800);
-  window.SPEL = { S: () => S, T, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), nyStjarna, checkaIn, guideKlar, spara, ladda: () => { ladda(); }, kopRum, uppgradera, kopDetalj, G, rumLage, ritaOm, saknar, dagensUppdrag, taUppdrag, bokFull, taSida, fest, festGava, taFest, besok, minBild, faGavor, gcLage, synkaGC };
+  window.SPEL = { S: () => S, T, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), nyStjarna, checkaIn, guideKlar, spara, ladda: () => { ladda(); }, kopRum, uppgradera, kopDetalj, G, rumLage, ritaOm, saknar, dagensUppdrag, taUppdrag, bokFull, taSida, fest, festGava, taFest, bytHotell, hotellData, besok, minBild, faGavor, gcLage, synkaGC };
   requestAnimationFrame(ruta0);
 }
 start();

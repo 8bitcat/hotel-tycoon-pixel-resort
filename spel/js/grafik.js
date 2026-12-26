@@ -568,8 +568,11 @@ const IK = {
   glad(P){ boll(P, 8, 8, 6, 6, GULD); P.rect(5, 6, 2, 2, MORK); P.rect(10, 6, 2, 2, MORK); P.rect(5, 10, 7, 1, MORK); P.rect(6, 11, 5, 1, PAL.rod[1]); },
   pratbubbla(P){ P.rect(1, 1, 14, 11, 0xfffaf0); P.px(1, 1, -1); P.rect(1, 11, 14, 1, VIT[2]); P.rect(4, 12, 4, 1, 0xfffaf0); P.rect(4, 13, 2, 1, 0xfffaf0); },
 };
+// Fjällstugan (fjall.js) lägger till sina ikoner och önskebilder här och lånar hjälparna
+export const laggTillIkoner = (ik, mini) => { Object.assign(IK, ik); Object.assign(MINI, mini); };
+export { lada, boll, lagg, rnd, text5, tavla, vaxtI, moln };
 export const ikon = (n) => bild('ik' + n, 17, 17, (P) => { (IK[n] || IK.info)(P); }, n !== 'meny');
-export const ikonNamn = Object.keys(IK);
+export const ikonNamn = () => Object.keys(IK);
 
 // ---------- menyernas ramar ----------
 // pergament i en ram av mörkt trä med guldhörn (stora rutor) eller bara en tunn kant (rader)

@@ -168,7 +168,7 @@ let lage = () => ({});
 export function notisPlan(t = Date.now()){
   const s = lage(), ut = [], tim = Math.min(20, Math.max(9, N.timme | 0));
   if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till at {0} is full. Your guests have paid while you were away!', 'Kassan på {0} är full. Gästerna har betalat medan du var borta!'], s.hotell) });
-  (s.byggen || []).filter(b => b.t > t + 20e3).sort((a, b) => a.t - b.t).slice(0, 2).forEach((b, i) => ut.push({ id: i ? IDS.bygg2 : IDS.bygg, prio: 0, t: b.t, body: L(['{0} is open at {1}! The guests are already on their way.', '{0} har öppnat på {1}! Gästerna är redan på väg.'], b.namn, s.hotell) }));
+  (s.byggen || []).filter(b => b.t > t + 20e3).sort((a, b) => a.t - b.t).slice(0, 2).forEach((b, i) => ut.push({ id: i ? IDS.bygg2 : IDS.bygg, prio: 0, t: b.t, body: L(['{0} is open at {1}! The guests are already on their way.', '{0} har öppnat på {1}! Gästerna är redan på väg.'], b.namn, b.hotell || s.hotell) }));
   ut.push({ id: IDS.vip, prio: 1, t: kl(1, tim, 5), body: L(['Today\'s VIP guest is waiting at the reception and wants a sea view.', 'Dagens VIP-gäst står i receptionen och vill ha havsutsikt.']) });
   ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['A gift from the hotel guide is waiting for you at {0}.', 'En gåva från hotellguiden väntar på dig på {0}.'], s.hotell) });
   const server = !!(N.token && !N.av);

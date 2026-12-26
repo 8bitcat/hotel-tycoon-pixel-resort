@@ -90,3 +90,12 @@
 - s6 (besök hos en kompis) är byggt, översatt och provat, men avstängt (`BESOK_PA` i config.js). Servern med /hotell, /besok och /gava är testad lokalt: 99 av 99 egna kontroller klarade. Apples notiskoll går inte att köra lokalt.
   Driftsättningen (`bash tools/server-deploy.sh`) stoppades av auto-läget och väntar på mitt ja. Sedan: BESOK_PA på och ny självuppdatering.
 - Kompisar utan namn hette «Curator» i listan och i notiserna. Den nya servern ger dem ett hotellnamn ur koden.
+
+## 26 dec – 1.2.1, Fjällstugan (självuppdatering)
+- s3: hotell två öppnar när Solgläntan har fem stjärnor. Eget hotell i snö med egna mynt, egen personal, bastu, badtunna, krog, takbar och skidlift (+10 % på notan per nivå). Fem nya gästsorter och fem egna sidor i Gästboken. Diamanter och köp följer med. Det hotell jag inte är i tjänar pengar under tiden, med samma tak som bortavaron.
+- Man reser från hållplatsen, Hotellguiden, menyn eller raden längst ner. Kompisar ser alltid hotell ett.
+- Priserna och målen är nya och ligger i `FJALL` i balans.js. Solgläntans siffror är orörda.
+- Balansplan för 30 dagar: 2 stjärnor dag 3, 3 stjärnor dag 7, 4 stjärnor dag 12, 5 stjärnor dag 20, allt klart dag 28–29. Något nytt varje dag de första 14 dagarna. Första gissningen var för seg (allt klart först efter dag 34), så rum 11–12, bastun och takbaren blev billigare.
+- Mätt från en sparfil där Solgläntan är klar: «I BALANS: Hotel Tycoon: Fjällstugan (hotell två) – 20 av 20 mål klaras (mätt 2026-12-26 05:52 UTC)».
+- Solgläntan med samma kod: «I BALANS: Hotel Tycoon: Pixel Resort – 20 av 20 mål klaras (mätt 2026-12-26 05:52 UTC)».
+- Mätningen körs med `node agent.mjs hoteltycoonfjall --fron 3` i balansagenten.

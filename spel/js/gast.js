@@ -30,6 +30,7 @@ function bygg(L, anim, dir, fi){
   const bakre = () => {
     if(L.topp === 'mantel'){ const m = K(ROD); for(let y = TY; y <= FOT - 1; y++){ const e = (y - TY) >> 2; if(prof) r(MX + 1 - e, y, 5 + e, 1, m); else r(MX - 1 - (e >> 1), y, 12 + (e >> 1) * 2, 1, m); } const v = prof ? [MX - 2, 7] : [MX - 2, 14]; rad(FOT - 1, v[0], v[0] + v[1] - 1, VIT); for(let x = v[0]; x < v[0] + v[1]; x += 3) p(x, FOT - 1, MORK); }
     if(L.extra === 'ryggsack' && prof){ const m = [0xf0a868, 0xc87838, 0x8e4c26]; r(MX - 1, TY, 5, 8, m); r(MX - 2, TY + 1, 1, 6, m); r(MX - 1, TY - 2, 5, 2, K(TYG[2])); p(MX, TY + 4, GULD[1]); r(MX - 1, TY + 3, 5, 1, m[2]); }
+    if(L.extra === 'skidor'){ const m = K(TYG[L.htf || 1]), x = prof ? MX - 1 : MX - 2; r(x, HY - 6, 2, 26, m); r(prof ? x + 3 : MX + 10, HY - 6, 2, 26, m); p(x, HY - 7, 0xfffaf0); p((prof ? x + 3 : MX + 10) + 1, HY - 7, 0xfffaf0); }
     if(L.har === 'lang'){ const h = K(har); if(prof) r(MX - 1, HY + 3, 5, 13, h); else r(MX - 1, HY + 3, 12, bak ? 10 : 13, h); }
     if(L.har === 'lock'){ const h = K(har); for(let y = -7; y <= 7; y++) for(let x = -8; x <= 7; x++) if((x + 0.5) * (x + 0.5) / 60 + y * y / 52 <= 1 && !((x + y * 3) % 7 === 0 && Math.abs(x) > 5)) p(cx + x - (prof ? 1 : 0), HY + 4 + y, h); }
     if(L.har === 'svans'){ const h = K(har), v = gar ? Math.round(s) : 0; if(prof){ r(MX - 2, HY + 2, 3, 3, h); r(MX - 3 + (v < 0 ? -1 : 0), HY + 4, 3, 7, h); p(MX - 2, HY + 11, h); p(MX - 1, HY + 3, ROD[1]); } else if(!bak){ r(MX + 10, HY + 2, 2, 8, h); } }
@@ -71,6 +72,7 @@ function bygg(L, anim, dir, fi){
     }
     if(L.extra === 'ryggsack' && !prof){ if(bak){ r(cx - 3, TY, 6, 7, [0xf0a868, 0xc87838, 0x8e4c26]); r(cx - 2, TY + 3, 4, 3, [0xffc488, 0xd88848, 0x9e5a2e]); } else { r(MX + 1, TY, 1, 5, 0x8e4c26); r(MX + 8, TY, 1, 5, 0x8e4c26); } }
     if(L.extra === 'parlor' && !bak){ if(prof) p(x0 + 5, TY, 0xffffff); else for(const [a, b] of [[-2, 0], [-1, 1], [0, 1], [1, 0]]) p(cx + a, TY + b, 0xffffff); }
+    if(L.halsduk){ const f = K(TYG[L.halsduk]); r(x0 - (prof ? 0 : 1), TY - 1, prof ? w : w + 2, 2, f); if(!bak) r(prof ? x0 + 3 : cx + 1, TY + 1, 2, 4, f); if(!bak) r(prof ? x0 + 3 : cx + 1, TY + 4, 2, 1, 0xfffaf0); }
     if(L.krans && !bak){ const B = [TYG[6], TYG[3], TYG[0], TYG[1]]; for(const [i, [a, b]] of (prof ? [[2, 0], [3, 1], [4, 2], [5, 2]] : [[1, 0], [1, 1], [2, 2], [3, 3], [4, 3], [5, 2], [6, 1], [6, 0]]).entries()){ const f = B[i % 4]; p(x0 + a, TY + b, f[1]); p(x0 + a, TY + b + 1, f[2]); } }
     if(L.extra === 'kamera' && !bak){ const x = prof ? x0 + 4 : cx - 2; r(x, TY + 3, 4, 3, [0x8a8278, 0x4e4252, 0x342a3a]); p(x + 1, TY + 4, 0xa8e4f0); if(!prof){ p(cx - 3, TY + 1, 0x4e4252); p(cx + 2, TY + 1, 0x4e4252); } }
   };
@@ -121,6 +123,7 @@ function bygg(L, anim, dir, fi){
     const T = L.hatt, a = K(hatt);
     if(T === 'solhatt'){ const m = K(HALM); r(MX - 3, HY + 2, 16, 2, m); r(MX + 1, HY - 3, 8, 5, m); r(MX + 2, HY - 4, 6, 1, m); r(MX + 1, HY, 8, 2, hatt[1]); r(MX + 1, HY, 8, 1, hatt[0]); for(let x = -1; x < 12; x += 4) p(MX + x, HY + 3, HALM[2]); }
     if(T === 'keps'){ r(MX, HY - 1, 10, 3, a); r(MX + 1, HY - 3, 8, 2, a); if(prof){ r(MX + 8, HY + 2, 6, 1, a); r(MX + 9, HY + 1, 4, 1, a); } else if(!bak){ r(MX + 1, HY + 2, 8, 2, K(hatt)); } if(!bak) r(prof ? MX + 6 : cx - 1, HY - 1, 2, 2, 0xfffaf0); }
+    if(T === 'luva'){ r(MX - 1, HY, 12, 3, K(hatt)); r(MX, HY - 3, 10, 3, a); r(MX + 1, HY - 4, 8, 1, a); for(let x = 0; x < 12; x += 2) p(MX - 1 + x, HY + 1, hatt[0]); r(MX, HY - 2, 10, 1, 0xfffaf0); r(cx - 2, HY - 7, 4, 3, K(VIT)); }
     if(T === 'basker'){ r(MX - 1, HY - 1, 12, 3, a); r(MX, HY - 3, 10, 2, a); p(cx, HY - 4, hatt[2]); }
     if(T === 'krona'){ const m = K(GULD); r(MX, HY - 1, 10, 3, m); for(const x of [0, 4, 5, 9]) r(MX + x, HY - 4, 1, 3, m); for(const x of [1, 3, 6, 8]) p(MX + x, HY - 2, m); p(MX, HY - 5, ROD[1]); p(MX + 9, HY - 5, ROD[1]); p(MX + 4, HY - 5, TYG[2][0]); p(MX + 5, HY - 5, TYG[2][1]); p(MX + 2, HY, ROD[1]); p(MX + 7, HY, ROD[1]); r(MX + 4, HY, 2, 1, TYG[2][1]); }
     if(T === 'kock'){ const m = K(VIT); r(MX, HY - 1, 10, 3, m); r(MX - 1, HY - 6, 12, 5, m); r(MX + 1, HY - 7, 8, 1, m); for(const x of [2, 5, 8]) r(MX + x, HY - 5, 1, 4, VIT[2]); r(MX, HY + 1, 10, 1, VIT[2]); }
@@ -157,7 +160,7 @@ export function rita(g, L, anim, dir, fi, x, y){
   if(anim === 'sleep') g.drawImage(c, j(x) - 14, j(y) - 20, 40, 40);
   else g.drawImage(c, j(x) - 34 + (dir === 2 ? 2 : 0), j(y) - (FOT + 1) * 2, W * 2, H * 2);
 }
-export const norm = (L) => { const o = Object.assign({ hud: 1, kon: 0, har: 'kort', hf: 2, hatt: '', htf: 0, topp: 'tee', tf: 2, byx: 'byxor', bf: 8, extra: '', krans: 0 }, L); o.k = [o.hud, o.kon, o.har, o.hf, o.hatt, o.htf, o.topp, o.tf, o.byx, o.bf, o.extra, o.krans].join(','); return o; };
+export const norm = (L) => { const o = Object.assign({ hud: 1, kon: 0, har: 'kort', hf: 2, hatt: '', htf: 0, topp: 'tee', tf: 2, byx: 'byxor', bf: 8, extra: '', krans: 0, halsduk: 0 }, L); o.k = [o.hud, o.kon, o.har, o.hf, o.hatt, o.htf, o.topp, o.tf, o.byx, o.bf, o.extra, o.krans, o.halsduk].join(','); return o; };
 
 // ---------- gästerna: varje sort känns igen på kläderna ----------
 export function gast(typ, vip, R = Math.random){
@@ -171,6 +174,10 @@ export function gast(typ, vip, R = Math.random){
   if(vip) Object.assign(L, { topp: kon ? 'glitter' : 'kostym', tf: kon ? 3 : 0, extra: 'sol', byx: 'byxor', bf: 0 });
   return norm(L);
 }
+// Fjällstugans gäster: samma person i vinterkläder. Skidåkaren bär skidorna på ryggen, guiden har orange jacka
+export const vinter = (L, typ) => { const h = (n) => (L.hud * 5 + L.hf * 3 + L.tf + L.bf) % n, duk = [1, 3, 5, 7][h(4)], hel = { topp: 'skjorta', byx: 'byxor', bf: [8, 9, 4][h(3)], hatt: 'luva', htf: [1, 2, 5, 4, 7][h(5)], halsduk: duk };
+  if(typ === 'kung') return norm(Object.assign({}, L, { halsduk: 1 })); if(typ === 'film') return norm(Object.assign({}, L, hel, { topp: 'skjorta', tf: 3, bf: 9, htf: 1, extra: 'sol' }));
+  if(typ === 'affar') return norm(Object.assign({}, L, hel, { tf: 10, htf: 2, bf: 8, extra: L.kon ? 'glas' : 'skagg' })); return norm(Object.assign({}, L, hel, { extra: typ === 'ryggsack' ? 'skidor' : L.extra === 'kamera' ? 'kamera' : '' })); };
 // festklädd: samma gäst med hawaiiskjorta eller klänning, blomsterkrans och solhatt eller blomma i håret
 export const fest = (L, R = Math.random) => norm(Object.assign({}, L, { krans: 1 }, L.topp === 'mantel' || L.topp === 'glitter' ? {} : { topp: L.kon ? 'klanning' : 'hawaii', tf: [2, 3, 6, 7, 10, 5][(R() * 6) | 0], byx: 'shorts', hatt: L.kon ? (R() < 0.6 ? 'blomma' : 'solhatt') : (R() < 0.6 ? 'solhatt' : ''), extra: L.extra === 'ryggsack' || L.extra === 'glas' ? '' : L.extra }));
 export const PERSONAL = {
