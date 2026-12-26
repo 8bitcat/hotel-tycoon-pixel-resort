@@ -57,3 +57,10 @@
 - Välkomstväskan ligger alltid i butiken, utan nedräkning. «Populärast» är borta. Högst ett erbjudande per pass.
 - Gåvans bonus räknas på antalet hämtade gåvor och går aldrig ner.
 - Tiden borta räknas även när appen kommer fram igen utan omstart. Förut gav det ingenting.
+
+## 26 dec – apprapporten
+- Rapport på 1.1.2: https://kingensdator.taildec823.ts.net/rapport/hotel-tycoon-pixel-resort/ (33 förslag, alla sex flikar). Verktygen ligger i
+  `D:/GamesProjects/kontrolltorn/app/rapporter/_verktyg/hotel/` (ux.cjs, film.cjs, efter.cjs, belagg.cjs, sida.py).
+- Balansen mätt om på 1.1.2: `krav.mjs` svarar I BALANS, 20 av 20 mål. `kalla` i balansagenten pekar nu på det här repot i stället för grenen `_balans`.
+- Störst: 5 av 10 telefoner har aldrig checkat in en gäst («Hoppa över» ger ingen ledtråd), och rum 6–12 ger nästan inga fler gäster (bussen är gränsen).
+- Carl 17 dec: «genomför allt den kommer fram till». Alla förslag byggs utan att vänta på kryss.
