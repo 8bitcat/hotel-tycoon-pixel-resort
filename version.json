@@ -1,6 +1,6 @@
 {
-  "version": "1.1.3",
-  "title": "Easier to play, livelier hotel",
-  "zip": "app-paket/hotell-1.1.3.zip",
-  "sha256": "a4c333d9477931c27ca964e8854118d6c6e56cd4076f40eb9ea7e6914394bf95"
+  "version": "1.1.4",
+  "title": "Daily tasks and a Guest book",
+  "zip": "app-paket/hotell-1.1.4.zip",
+  "sha256": "c274d20e359a8b8d11c4f651f26e2032e3f6ea350b29bf4e7ae277c207155e55"
 }
