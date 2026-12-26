@@ -108,7 +108,7 @@ export const vanner = {
       const j = await anrop('POST', '/bort', { id: this.id() });
       if (!j || !j.ok) return { ok: false, fel: 'nat' };
       const reg = lasJson('reg') || {};
-      for (const k of ['id', 'kod', 'vanner', 'vantar']) ta(k);
+      for (const k of ['id', 'kod', 'vanner', 'vantar', 'hotell']) ta(k);
       skriv('reg', JSON.stringify(reg));
       const r = await this.reg();
       return { ok: true, kod: r?.kod || null };
@@ -153,6 +153,16 @@ export const vanner = {
       return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'dag') };
     } catch { return { ok: false, fel: 'nat' }; }
   },
+
+  // mitt hotell som bild till kompisarna. Skickas bara när det har ändrats.
+  async hotell(h) {
+    try { const s = JSON.stringify(h); if (s === las('hotell')) return true; const j = await anrop('POST', '/hotell', { id: this.id(), hotell: h }); if (j?.ok) skriv('hotell', s); return !!j?.ok; } catch { return false; }
+  },
+  // → { ok, namn, rang, hotell|null, gava } | { ok:false, fel }
+  async besok(kod) { return (await anrop('POST', '/besok', { id: this.id(), kod: siffror(kod) })) || { ok: false, fel: 'nat' }; },
+  async gava(kod) { return (await anrop('POST', '/gava', { id: this.id(), kod: siffror(kod) })) || { ok: false, fel: 'nat' }; },
+  // gåvorna från kompisarna: [{ kod, namn }]
+  async gavor() { const j = await anrop('POST', '/gava/hamta', { id: this.id() }); return Array.isArray(j?.fran) ? j.fran : []; },
 
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {

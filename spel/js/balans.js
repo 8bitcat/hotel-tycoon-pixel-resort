@@ -66,3 +66,7 @@ export const STAD = { fart: 60, tid: 2.4 };
 export const UPPDRAG = { min: 1, minst: 40, dia: 5, n: { gaster: (stj) => 15 + 10 * stj, onskan: (stj) => 2 + 2 * stj, stada: () => 5, kop: () => 3 } };
 // En full sida i Gästboken (sex frimärken) ger så här många diamanter.
 export const BOK_DIA = 15;
+
+// Strandfesten fredag–söndag (och nyårsafton): festgåvan en gång per festdag. min = minuters intäkter (minst UPPDRAG.minst per stjärna).
+export const KOMPIS = { dia: 1, min: 1 };   // en gåva om dagen till en kompis: 1 diamant till den som ger, en minuts intäkter och 1 diamant till den som får
+export const FEST = { fre: { min: 1 }, lor: { dia: 3 }, son: { min: 1, dia: 5 } };

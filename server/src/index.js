@@ -12,6 +12,10 @@
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
 //   POST /bort       {id}                                                     → {ok}   (tar bort allt om installationen)
+//   POST /hotell     {id, hotell:{s,r,a,t,p,g}}                                → {ok}   (så här ser mitt hotell ut)
+//   POST /besok      {id, kod}                                                 → {ok, namn, rang, hotell|null, gava}  (bara kompisar)
+//   POST /gava       {id, kod}                                                 → {ok} | fel:'van'|'grans'   (en per kompis och dag, fem om dagen)
+//   POST /gava/hamta {id}                                                      → {ok, fran:[{kod, namn}]}
 //   GET  /v/<kod>    landningssida för en delad kompislänk          GET /   → en rad text
 //   GET  /handelse   → {id:'none', start, end}  (ingen händelse i 1.0; HANDELSE_ID/HANDELSE_START/HANDELSE_END slår på en)
 //   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]}
@@ -41,6 +45,7 @@ const MIN = 60e3, H = 3600e3, DAG = 24 * H;
 const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB = [3 * DAG, 7 * DAG, 14 * DAG], GLOM = 180 * DAG; // kom tillbaka efter 3, 7 och 14 dagar, sedan tyst
 const PER_VARV = 40;          // gratisnivån: högst 50 utgående anrop per körning
+const GAVOR_DAG = 5;         // gåvor till kompisar: en per kompis och dag, högst fem om dagen
 const TACK_MAX = 500, TACK_PER_DYGN = 10, TACK_PAR = H; // tackguld: kläm, högst 10/långivare/dygn, 1/par/timme
 
 // ---------- språk och texter (15 språk; okänt → en) ----------
@@ -130,6 +135,20 @@ const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 
 // ---------- tvätt av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
+// den som inte valt något namn får ett hotellnamn ur koden, alltid samma
+const HUS = ['Palm Bay', 'Coral House', 'Blue Lagoon', 'Sandy Cape', 'Starfish Inn', 'Harbour View', 'Villa Mango', 'Pearl Beach', 'Lighthouse Inn', 'Casa Marina', 'Dolphin Cove', 'Sunset Pier', 'Hotel Riviera', 'Seagull Bay', 'Golden Sands', 'Turtle Reef', 'Villa Azul', 'Driftwood Inn', 'Breeze Hotel', 'Anchor Bay', 'Lemon Beach', 'Hotel Bellavista', 'Shell Island', 'Coconut Grove'];
+const visNamn = (namn, kod) => namn && namn !== 'Curator' ? namn : HUS[(+kod || 0) % HUS.length];
+// kompisens hotell som bild: stjärnor, rum [nivå, detaljer], anläggningar, personal, temarum och antal gäster. Allt annat kastas.
+const RUM_RE = /^[1-5]0[1-3]$/, ANLAGG = ['restaurang', 'pool', 'spa', 'takterrass'], TEMAN = ['strand', 'disco'];
+function hotellRen(h) {
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return null;
+  const r = {}, a = {}, t = {};
+  for (const [k, v] of Object.entries(h.r || {}).slice(0, 15)) if (RUM_RE.test(k) && Array.isArray(v)) r[k] = [heltal(v[0], 1, 4), heltal(v[1], 0, 40)];
+  for (const k of ANLAGG) if (h.a?.[k]) a[k] = heltal(h.a[k], 1, 3);
+  for (const [k, v] of Object.entries(h.t || {}).slice(0, 15)) if (r[k] && TEMAN.includes(v)) t[k] = v;
+  if (!Object.keys(r).length) return null;
+  return { s: heltal(h.s, 1, 5), r, a, t, p: [0, 1, 2].map((i) => heltal(h.p?.[i], 0, 5)), g: heltal(h.g, 0, 9999999) };
+}
 const namnRen = (v, max = 24) => String(v ?? '').replace(/[^\p{L}\p{N} '.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, max).trim();
 function rangRen(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return heltal(v, 0, 9999);
@@ -331,6 +350,16 @@ export default {
       if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, r.stjarnor, r.push));
       return svar({ ok: true });
     }
+    if (sok === '/hotell') {
+      const h = hotellRen(d.hotell);
+      return svar(h ? await hub.hotell(id, h, nu) : { ok: false, fel: 'hotell' });
+    }
+    if (sok === '/besok' || sok === '/gava') {
+      const kod = String(d.kod ?? '').replace(/\D/g, '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      return svar(sok === '/besok' ? await hub.besok(id, kod, nu) : await hub.gava(id, kod, nu));
+    }
+    if (sok === '/gava/hamta') return svar(await hub.gavaHamta(id, nu));
     if (sok === '/lana') {
       const h = d.hjalte == null ? null : hjalteRen(d.hjalte);
       if (d.hjalte != null && !h) return svar({ ok: false, fel: 'hjalte' });
@@ -373,7 +402,9 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);
+      CREATE TABLE IF NOT EXISTS hotell (kod TEXT PRIMARY KEY, data TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS gava (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, dag TEXT NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0, UNIQUE (till, fran, dag));`);
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -422,7 +453,7 @@ export class Hub extends DurableObject {
   lista(kod, dag, nu) {
     return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
-      kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
+      kod: s.kod, namn: visNamn(s.namn, s.kod), rang: s.rang ?? null, streak: s.streak,
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
       inne: nu - s.sedd < INNE,
       lanad: s.lan_klass ? { namn: s.lan_namn, klass: s.lan_klass, niva: s.lan_niva } : null,
@@ -456,7 +487,7 @@ export class Hub extends DurableObject {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
     this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
-    const inget = (s) => ({ ok: true, namn: jag.namn, stjarnor: s, push: [] });
+    const mitt = visNamn(jag.namn, jag.kod), inget = (s) => ({ ok: true, namn: mitt, stjarnor: s, push: [] });
     if (jag.dag && p.dag < jag.dag) return inget(p.stjarnor);           // gammal dag: bara streak och rang
     const sammaDag = jag.dag === p.dag, fore = sammaDag ? jag.stjarnor || 0 : 0;
     const s = Math.max(fore, p.stjarnor);
@@ -477,7 +508,42 @@ export class Hub extends DurableObject {
       this.sql.exec('UPDATE spelare SET vpush = ? WHERE id = ?', l.dag, f.id);
       push.push({ kod: f.kod, token: f.token, sprak: f.sprak });
     }
-    return { ok: true, namn: jag.namn, stjarnor: s, push };
+    return { ok: true, namn: mitt, stjarnor: s, push };
+  }
+  // ---------- besök hos en kompis: hotellet som bild och en gåva om dagen ----------
+  arVan(a, b) { return !!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', a, b); }
+  hotell(id, h, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    this.sql.exec('INSERT INTO hotell (kod, data, t) VALUES (?, ?, ?) ON CONFLICT (kod) DO UPDATE SET data = excluded.data, t = excluded.t', jag.kod, JSON.stringify(h), nu);
+    return { ok: true };
+  }
+  // dagen räknas i den besökandes tidszon: en gåva per kompis och dag, och högst GAVOR_DAG skickade om dagen
+  besok(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.arVan(jag.kod, kod)) return { ok: false, fel: 'van' };
+    const v = this.rad('SELECT namn, rang FROM spelare WHERE kod = ?', kod), h = this.rad('SELECT data FROM hotell WHERE kod = ?', kod), dag = lokal(nu, jag.tz).dag;
+    return { ok: true, namn: visNamn(v?.namn, kod), rang: v?.rang ?? null, hotell: h ? JSON.parse(h.data) : null, gava: this.gavaOk(jag.kod, kod, dag) };
+  }
+  gavaOk(fran, till, dag) {
+    return !this.rad('SELECT 1 AS x FROM gava WHERE till = ? AND fran = ? AND dag = ?', till, fran, dag) && this.rad('SELECT COUNT(*) AS n FROM gava WHERE fran = ? AND dag = ?', fran, dag).n < GAVOR_DAG;
+  }
+  gava(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.arVan(jag.kod, kod)) return { ok: false, fel: 'van' };
+    const dag = lokal(nu, jag.tz).dag;
+    if (!this.gavaOk(jag.kod, kod, dag)) return { ok: false, fel: 'grans' };
+    this.sql.exec('INSERT INTO gava (till, fran, dag, t) VALUES (?, ?, ?, ?)', kod, jag.kod, dag, nu);
+    return { ok: true };
+  }
+  gavaHamta(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', fran: [] };
+    const l = this.rader('SELECT g.nr, g.fran, s.namn FROM gava g LEFT JOIN spelare s ON s.kod = g.fran WHERE g.till = ? AND g.hamtad = 0 ORDER BY g.nr LIMIT 30', jag.kod);
+    if (l.length) this.sql.exec('UPDATE gava SET hamtad = 1 WHERE till = ? AND hamtad = 0 AND nr <= ?', jag.kod, l[l.length - 1].nr);
+    return { ok: true, fran: l.map((r) => ({ kod: r.fran, namn: visNamn(r.namn, r.fran) })) };
   }
   // hjälten som spelaren lånar ut till vännerna (null = ingen)
   lana(id, h, nu) {
@@ -512,6 +578,8 @@ export class Hub extends DurableObject {
     if (r) {
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM tack WHERE till = ? OR fran = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM gava WHERE till = ? OR fran = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM hotell WHERE kod = ?', r.kod);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', id);
     }
     return { ok: true };
@@ -522,6 +590,8 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE till IN (SELECT kod FROM spelare WHERE sedd < ?) OR fran IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
+    this.sql.exec('DELETE FROM hotell WHERE kod NOT IN (SELECT kod FROM spelare)');
+    this.sql.exec('DELETE FROM gava WHERE till NOT IN (SELECT kod FROM spelare) OR (hamtad = 1 AND t < ?)', nu - 3 * DAG);
     this.sql.exec('DELETE FROM tack WHERE hamtad = 1 AND t < ?', nu - 2 * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst.

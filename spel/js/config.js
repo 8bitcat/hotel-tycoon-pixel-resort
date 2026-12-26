@@ -8,3 +8,5 @@ export const APP_STORE_ID = '6850263794';
 export const BUNDLE = 'io.eightbitcat.hoteltycoonpixelresort';
 export const STATS_APP = 'hoteltycoon';
 export const SERVER = 'https://hotel.8bitcat.io';
+// Besök hos kompisar (s6). Slås på när servern med /hotell, /besok och /gava är driftsatt (tools/server-deploy.sh). ?besok=1 provar.
+export const BESOK_PA = false || /[?&]besok=1/.test(globalThis.location?.search || '');

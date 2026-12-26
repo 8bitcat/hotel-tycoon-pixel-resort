@@ -83,3 +83,10 @@
 - Mina egna nya siffror ställdes in med mätningen: uppdragen gav först för mycket (allt upplåst dag 20). Priserna på det som redan finns är orörda.
 - Mätt på den slutliga koden: «I BALANS: Hotel Tycoon: Pixel Resort – 20 av 20 mål klaras (mätt 2026-12-26 05:08 UTC)».
 - Provat: 59 skärmar på svenska och tyska (390×844) och på liten telefon (375×667), och hela genomspelningen. Inga fel.
+
+## 26 dec – 1.1.5, Strandfesten (självuppdatering)
+- s5: fredag–söndag och nyårsafton kommer festklädda gäster, huset får lyktor, facklor och bålbord. En festgåva om dagen: en minuts intäkter (fre), 3 diamanter (lör), en minuts intäkter och 5 diamanter (sön). Priserna och notorna är desamma.
+- Mätt: «I BALANS: Hotel Tycoon: Pixel Resort – 20 av 20 mål klaras (mätt 2026-12-26 05:20 UTC)».
+- s6 (besök hos en kompis) är byggt, översatt och provat, men avstängt (`BESOK_PA` i config.js). Servern med /hotell, /besok och /gava är testad lokalt: 99 av 99 egna kontroller klarade. Apples notiskoll går inte att köra lokalt.
+  Driftsättningen (`bash tools/server-deploy.sh`) stoppades av auto-läget och väntar på mitt ja. Sedan: BESOK_PA på och ny självuppdatering.
+- Kompisar utan namn hette «Curator» i listan och i notiserna. Den nya servern ger dem ett hotellnamn ur koden.

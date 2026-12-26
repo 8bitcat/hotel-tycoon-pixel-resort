@@ -297,6 +297,30 @@ export const julgran = () => bild('gran', 22, 34, (P) => {
   P.rect(10, 1, 3, 3, GULD[1]); P.px(11, 0, GULD[0]); P.px(9, 2, GULD[1]); P.px(13, 2, GULD[2]); P.px(11, 2, 0xfffbe0);
 });
 
+// ---------- strandfesten (fredag–söndag): lyktorna, facklan, bålbordet och noterna ----------
+export const girlang = (w, fi = 0, sag = 5) => bild(`girl${w}_${fi % 2}_${sag}`, w, sag + 11, (P) => {
+  const n = Math.max(2, Math.round(w / 15)), y = (x) => { const s = (x / (w - 1) * 2) % 1; return Math.round(1 + sag * 4 * s * (1 - s)); };
+  for(let x = 0; x < w; x++) P.px(x, y(x), 0x7c4a2a);
+  const F = [PAL.rod, GULD, TEAL, ROSA, LOV];
+  for(let i = 0; i < n; i++){ const x = Math.round((i + 0.5) * w / n), t = y(x) + 1, r = F[i % 5], lj = (i + fi) % 2;
+    lagg(P, x - 4, t - 1, 9, 10, (Q) => { Q.rect(3, 1, 3, 1, TR[2]); Q.rect(2, 2, 5, 5, r[1]); Q.rect(1, 3, 7, 3, r[1]); Q.rect(1, 3, 1, 3, r[0]); Q.rect(2, 2, 3, 1, r[0]); Q.rect(2, 6, 5, 1, r[2]); Q.rect(7, 3, 1, 3, r[2]); if(lj) Q.rect(3, 3, 3, 3, 0xfff4b8); else Q.rect(3, 4, 2, 1, r[0]); Q.rect(3, 7, 3, 1, TR[2]); }); }
+}, false);
+export const fackla = (fi = 0) => bild('fackla' + (fi % 3), 11, 34, (P) => {
+  P.skugga(5, 32, 3, 1); P.rect(4, 13, 3, 19, TR[2]); P.rect(4, 13, 1, 19, TR[1]); P.rect(6, 13, 1, 19, TR[3]); for(const y of [17, 23, 29]) P.rect(4, y, 3, 1, TR[3]);
+  lada(P, 2, 10, 7, 4, TR); P.rect(3, 12, 5, 1, TR[3]);
+  const h = [8, 7, 9][fi % 3], d = [0, 1, -1][fi % 3];
+  for(let y = 0; y < h; y++){ const b = Math.min(3, Math.round(y * 0.62)), m = 5 + Math.round(d * (1 - y / h)); P.rect(m - b, 10 - h + y, b * 2 + 1, 1, y > h - 3 ? 0xffc850 : 0xf08a34); if(b > 1) P.rect(m - b + 1, 10 - h + y, b * 2 - 1, 1, 0xffe070); }
+  P.rect(4, 8, 3, 2, 0xfffbd8);
+});
+export const balbord = () => bild('balbord', 30, 26, (P) => {
+  P.skugga(15, 24, 13, 1); lada(P, 3, 16, 3, 8, TR); lada(P, 24, 16, 3, 8, TR);
+  P.rect(1, 12, 28, 7, 0xe8c890); for(let x = 1; x < 29; x++){ const s = x % 3; P.rect(x, 13, 1, 5 + (x * 5) % 3, s === 0 ? 0xf6dfa4 : s === 1 ? 0xdcb878 : 0xb88e54); } P.rect(1, 12, 28, 1, 0xfff2c8);
+  for(let x = 2; x < 28; x += 5){ P.px(x + 1, 12, ROSA[1]); P.px(x, 13, ROSA[0]); P.px(x + 2, 13, ROSA[2]); P.px(x + 1, 13, GULD[1]); }
+  lagg(P, 8, 2, 13, 11, (Q) => { Q.rect(1, 4, 11, 4, 0xf08a5c); Q.rect(1, 4, 11, 1, 0xffb884); Q.rect(1, 5, 1, 2, 0xc8f0f4); Q.rect(2, 8, 9, 1, 0xd0603c); Q.rect(4, 9, 5, 1, 0xa8e4f0); Q.rect(3, 2, 3, 3, GULD[1]); Q.px(4, 3, GULD[0]); Q.rect(7, 3, 3, 2, PAL.rod[1]); Q.rect(9, 0, 1, 5, PAL.rod[1]); Q.px(9, 2, 0xfffaf0); });
+  for(const [x, r] of [[2, TEAL], [22, ROSA]]) lagg(P, x, 5, 7, 8, (Q) => { Q.rect(1, 2, 4, 5, r[1]); Q.rect(1, 2, 1, 5, r[0]); Q.rect(1, 6, 4, 1, r[2]); Q.rect(4, 0, 1, 3, 0xfffaf0); Q.px(1, 1, GULD[1]); });
+});
+export const not = (i = 0) => bild('not' + (i % 3), 9, 11, (P) => { const r = [TEAL, ROSA, GULD][i % 3]; P.rect(5, 1, 1, 7, r[1]); P.rect(5, 1, 3, 2, r[1]); P.rect(2, 6, 4, 3, r[1]); P.px(2, 6, r[0]); P.px(3, 6, r[0]); P.rect(3, 8, 3, 1, r[2]); });
+
 // ---------- rummen ----------
 // niva 1 Enkel · 2 Standard · 3 Komfort · 4 Lyx; v = färgställning 0–2; tema 'strand' | 'disco' (bara utseende)
 const PLANK = [[0xfff2da, 0xf4dfba, 0xe2c496], [0xe4f2e0, 0xd0e6d2, 0xaccbb2], [0xffe8dc, 0xf8d4c4, 0xdcae9c]];

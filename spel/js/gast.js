@@ -71,6 +71,7 @@ function bygg(L, anim, dir, fi){
     }
     if(L.extra === 'ryggsack' && !prof){ if(bak){ r(cx - 3, TY, 6, 7, [0xf0a868, 0xc87838, 0x8e4c26]); r(cx - 2, TY + 3, 4, 3, [0xffc488, 0xd88848, 0x9e5a2e]); } else { r(MX + 1, TY, 1, 5, 0x8e4c26); r(MX + 8, TY, 1, 5, 0x8e4c26); } }
     if(L.extra === 'parlor' && !bak){ if(prof) p(x0 + 5, TY, 0xffffff); else for(const [a, b] of [[-2, 0], [-1, 1], [0, 1], [1, 0]]) p(cx + a, TY + b, 0xffffff); }
+    if(L.krans && !bak){ const B = [TYG[6], TYG[3], TYG[0], TYG[1]]; for(const [i, [a, b]] of (prof ? [[2, 0], [3, 1], [4, 2], [5, 2]] : [[1, 0], [1, 1], [2, 2], [3, 3], [4, 3], [5, 2], [6, 1], [6, 0]]).entries()){ const f = B[i % 4]; p(x0 + a, TY + b, f[1]); p(x0 + a, TY + b + 1, f[2]); } }
     if(L.extra === 'kamera' && !bak){ const x = prof ? x0 + 4 : cx - 2; r(x, TY + 3, 4, 3, [0x8a8278, 0x4e4252, 0x342a3a]); p(x + 1, TY + 4, 0xa8e4f0); if(!prof){ p(cx - 3, TY + 1, 0x4e4252); p(cx + 2, TY + 1, 0x4e4252); } }
   };
   // ---------- armar ----------
@@ -156,7 +157,7 @@ export function rita(g, L, anim, dir, fi, x, y){
   if(anim === 'sleep') g.drawImage(c, j(x) - 14, j(y) - 20, 40, 40);
   else g.drawImage(c, j(x) - 34 + (dir === 2 ? 2 : 0), j(y) - (FOT + 1) * 2, W * 2, H * 2);
 }
-export const norm = (L) => { const o = Object.assign({ hud: 1, kon: 0, har: 'kort', hf: 2, hatt: '', htf: 0, topp: 'tee', tf: 2, byx: 'byxor', bf: 8, extra: '' }, L); o.k = [o.hud, o.kon, o.har, o.hf, o.hatt, o.htf, o.topp, o.tf, o.byx, o.bf, o.extra].join(','); return o; };
+export const norm = (L) => { const o = Object.assign({ hud: 1, kon: 0, har: 'kort', hf: 2, hatt: '', htf: 0, topp: 'tee', tf: 2, byx: 'byxor', bf: 8, extra: '', krans: 0 }, L); o.k = [o.hud, o.kon, o.har, o.hf, o.hatt, o.htf, o.topp, o.tf, o.byx, o.bf, o.extra, o.krans].join(','); return o; };
 
 // ---------- gästerna: varje sort känns igen på kläderna ----------
 export function gast(typ, vip, R = Math.random){
@@ -170,6 +171,8 @@ export function gast(typ, vip, R = Math.random){
   if(vip) Object.assign(L, { topp: kon ? 'glitter' : 'kostym', tf: kon ? 3 : 0, extra: 'sol', byx: 'byxor', bf: 0 });
   return norm(L);
 }
+// festklädd: samma gäst med hawaiiskjorta eller klänning, blomsterkrans och solhatt eller blomma i håret
+export const fest = (L, R = Math.random) => norm(Object.assign({}, L, { krans: 1 }, L.topp === 'mantel' || L.topp === 'glitter' ? {} : { topp: L.kon ? 'klanning' : 'hawaii', tf: [2, 3, 6, 7, 10, 5][(R() * 6) | 0], byx: 'shorts', hatt: L.kon ? (R() < 0.6 ? 'blomma' : 'solhatt') : (R() < 0.6 ? 'solhatt' : ''), extra: L.extra === 'ryggsack' || L.extra === 'glas' ? '' : L.extra }));
 export const PERSONAL = {
   du: norm({ hud: 1, kon: 1, har: 'knut', hf: 2, topp: 'vast', tf: 2, bf: 8 }),
   rec: norm({ hud: 1, kon: 1, har: 'page', hf: 1, topp: 'blazer', tf: 2, bf: 8, hatt: 'blomma' }),

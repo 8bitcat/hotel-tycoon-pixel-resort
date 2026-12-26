@@ -150,6 +150,20 @@ try {
   const hL = await post('/tack/hamta', { id: L.id });
   check(hL.guld === 5000 && hL.fran.length === 10 && hL.fran[0].namn === 'Borrower 1', `L hämtar 5000 guld från 10 vänner`);
 
+  // ---- besök hos en kompis: hotellet och en gåva om dagen ----
+  const H1 = { s: 3, r: { 101: [4, 12], 203: [2, 0], 999: [1, 1] }, a: { pool: 2, hack: 1 }, t: { 101: 'disco', 203: 'x' }, p: [3, 9, 1], g: 1234, skrap: 'x' };
+  check((await post('/hotell', { id: B.id, hotell: H1 })).ok && (await post('/hotell', { id: B.id, hotell: { s: 1 } })).fel === 'hotell', '/hotell: B sparar sitt hotell, trasigt nekas');
+  const be = await post('/besok', { id: A.id, kod: B.kod });
+  check(be.ok && be.gava === true && be.namn === 'Amber Fox' && JSON.stringify(be.hotell) === JSON.stringify({ s: 3, r: { 101: [4, 12], 203: [2, 0] }, a: { pool: 2 }, t: { 101: 'disco' }, p: [3, 5, 1], g: 1234 }), `/besok: A ser B:s hotell, tvättat (${JSON.stringify(be.hotell)})`);
+  check((await post('/besok', { id: A.id, kod: C.kod })).hotell === null, '/besok hos en kompis som inte skickat hotellet: null');
+  check((await post('/besok', { id: G.id, kod: A.kod })).fel === 'van' && (await post('/gava', { id: G.id, kod: A.kod })).fel === 'van', "besök och gåva hos någon som inte är vän → fel:'van'");
+  check((await post('/gava', { id: A.id, kod: B.kod })).ok && (await post('/gava', { id: A.id, kod: B.kod })).fel === 'grans' && (await post('/besok', { id: A.id, kod: B.kod })).gava === false, '/gava: en om dagen per kompis');
+  const gh = await post('/gava/hamta', { id: B.id });
+  check(gh.fran?.length === 1 && gh.fran[0].kod === A.kod && gh.fran[0].namn === 'Foggy Owl' && (await post('/gava/hamta', { id: B.id })).fran.length === 0, '/gava/hamta: B får A:s gåva en gång');
+  const namnlos = await ny(null, 'en', TZ_DAG); await post('/van', { id: namnlos.id, kod: G.kod });
+  const nn = (await get(`/vanner?id=${G.id}`)).vanner.find((x) => x.kod === namnlos.kod)?.namn;
+  check(nn && nn !== 'Curator', `den som inte valt namn får ett hotellnamn («${nn}»)`);
+
   // ---- alla 15 språk har texter ----
   const SPRAKEN = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
   const tx = await Promise.all(SPRAKEN.map((s) => post('/test/texter', { nyckel, sprak: s })));

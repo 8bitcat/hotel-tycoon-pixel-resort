@@ -186,7 +186,9 @@ let senastDag = '';
 export function tillServern(){
   try {
     const i = serverInfo() || {};
-    vanner.reg({ sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 }).then(() => {
+    const skickaHotell = () => { if(i.hotell) vanner.hotell(i.hotell); if(i.gavor) vanner.gavor().then(l => { if(l.length) i.gavor(l); }); };
+    vanner.reg({ sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 }).then((r) => {
+      if(r) skickaHotell();
       if(i.idag > 0){ const d = new Date(), dag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const nyckel = dag + ':' + i.idag; if(nyckel !== senastDag){ senastDag = nyckel; vanner.rapportera({ dag, stjarnor: Math.min(99, i.idag), streak: i.svit | 0, rang: i.stjarnor | 0 }); } }
     }).catch(() => {});
