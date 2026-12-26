@@ -21,7 +21,7 @@ export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
 export const PRODUKTER = {
   femstjarne: { usd: '$11.99', kr: 119, once: true, namn: ['Five-Star Pack', 'Femstjärnepaketet'], text: ['Everything: the Golden Key, 1,000 diamonds, theme rooms and Vera, who upgrades rooms.', 'Allt: Guldnyckeln, 1 000 diamanter, temarummen och Vera som uppgraderar rummen.'], marke: ['Best value', 'Bäst värde'] },
-  guldnyckel: { usd: '$5.99', kr: 59, once: true, namn: ['Golden Key', 'Guldnyckeln'], text: ['Double income forever. The till holds 24 hours instead of 8.', 'Dubbla intäkter för alltid. Kassan rymmer 24 timmar i stället för 8.'], marke: ['Most popular', 'Populärast'] },
+  guldnyckel: { usd: '$5.99', kr: 59, once: true, namn: ['Golden Key', 'Guldnyckeln'], text: ['Double income forever. The till holds 24 hours instead of 8.', 'Dubbla intäkter för alltid. Kassan rymmer 24 timmar i stället för 8.'] },
   valkomst: { usd: '$1.99', kr: 19, once: true, namn: ['Welcome Bag', 'Välkomstväskan'], text: ['5,000 coins, 50 diamonds and Bo the bellhop, who checks guests in.', '5 000 mynt, 50 diamanter och piccolon Bo som checkar in gäster.'], marke: ['Starter', 'Start'] },
   lyxsvit: { usd: '$3.99', kr: 39, once: true, namn: ['Luxury Suite', 'Lyxsviten'], text: ['Two theme rooms: Beach Villa and Retro Disco. Looks only.', 'Två temarum: Strandvilla och Retrodisco. Bara utseende.'] },
   diamantpase: { usd: '$2.99', kr: 29, namn: ['Diamond Pouch', 'Diamantpåse'], text: ['150 diamonds to finish buildings right away.', '150 diamanter för att bygga klart direkt.'] },
@@ -33,7 +33,7 @@ const TESTKOP = Q.has('testkop');
 const NP = () => plug('NativePurchases');
 export const kanKopa = () => !!NP() || TESTKOP;
 const priser = {};
-export const prisText = (k) => priser[k] || PRODUKTER[k].usd;
+export const prisText = (k) => priser[k] || (NP() ? '...' : PRODUKTER[k].usd);   // kopkollen: inget pris förrän App Store har svarat
 let ge = () => false, harTx = () => false, sparaTx = () => {}, agt = () => false;
 // spel.js talar om hur ett köp ges, vilka transaktioner som redan bokförts och vilka engångsköp spelaren äger
 export function kopKopplingar(o){ ge = o.ge; harTx = o.harTx; sparaTx = o.sparaTx; agt = o.agt; }
@@ -83,7 +83,7 @@ export async function aterstall(tyst = false){
 export function startaButik(nar){
   const np = NP(); if(!np) return;
   try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop'); nar?.(k); } }); } catch { /* ok */ }
-  np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp' })
+  np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp', vantaTills: true })
     .then((r) => { for(const pr of r?.products || []){ const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length);
       if(PRODUKTER[k] && pr.priceString){ priser[k] = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); } } nar?.(null); })
     .catch(() => {});

@@ -12,6 +12,12 @@ Pages = integritet, support, självuppdatering). Koncept: `D:/GamesProjects/stud
 - Före och efter: https://kingensdator.taildec823.ts.net/rapport/hotel-tycoon-pixel-resort-omritning/
 - **Inget pågår.** Inget jobb i köerna och inget bakgrundsskal.
 
+## Balansen (grenen `balans`, C:/GamesProjects/_balans/hoteltycoonpixelresort)
+- Klar och provad, inte släppt. Släpps som självuppdatering 1.1.1 när 1.1 är godkänd, från den mappen:
+  `node tools/slapp.mjs 1.1.1 "Ny balans"` och sedan `bash tools/push.sh origin HEAD:master`.
+  Det första kommandot pushar grenen `balans` och taggen, det andra uppdaterar Pages.
+- Siffrorna: `spel/js/balans.js`. Prov: `adaptrar/hoteltycoonpixelresort-sparfil.mjs` och `-spela.mjs` i balansagenten.
+
 ## AI-ljudet väntar på Carl
 - Musiken (`spel/audio/music/lounge.m4a`) och de 13 effekterna är gjorda med AI, och Carl har inte godkänt dem. De är avstängda
   från och med självuppdatering och appversion 1.1: spelet använder syntljuden och har ingen musik.

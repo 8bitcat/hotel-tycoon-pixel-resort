@@ -47,3 +47,13 @@
 - Självuppdateringen utan AI-ljud får nummer 1.1.0, samma spelversion som i appversion 1.1.
 - Butiksbilderna till 1.1 är utan julgran, eftersom de ligger ute i flera månader.
 - 23 dec 10:10: 1.1 (3) inskickad, id eb37d9a4-dde9-4219-aa1b-4c47fec565c8, AFTER_APPROVAL. Inskickskoll 0 fel, likhetskoll högst 18 %.
+
+## 23 dec – balansen (grenen balans, inte släppt)
+- Alla siffror ligger i `spel/js/balans.js`. Mät om efter varje ändring: `node agent.mjs hoteltycoonpixelresort` i balansagenten.
+- Nya hotell (`S.v` = 2) får nya priser och mål. Sparfiler från 1.0–1.1.0 (`S.v` = 1) behåller sina, så att inget blir dyrare eller låst.
+- Något att köpa hela vägen: detaljer i rummen (+8 % per styck, 4 per nivå, 40 i Lyx) och två utbyggnader per anläggning (+10 % var).
+- Tiden borta: en timme ger 1,7 minuters intäkter, högst dubbla det bästa av de tre senaste passen. Den som köpt Guldnyckeln
+  eller Femstjärnepaketet före uppdateringen behåller hela intäkten borta (`S.helBorta`).
+- Välkomstväskan ligger alltid i butiken, utan nedräkning. «Populärast» är borta. Högst ett erbjudande per pass.
+- Gåvans bonus räknas på antalet hämtade gåvor och går aldrig ner.
+- Tiden borta räknas även när appen kommer fram igen utan omstart. Förut gav det ingenting.
