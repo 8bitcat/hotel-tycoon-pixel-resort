@@ -121,6 +121,10 @@ export function himmel(w, h){
 // det som rör sig: moln, måsar och månen, och dammet när något byggs
 export const molnbit = (s = 0) => bild('molnbit' + s, 60, 22, (P) => moln(P, 30, 15, s, rnd(3 + s)), false);
 export const mas = (fi = 0) => bild('mas' + fi, 9, 5, (P) => { const c = 0x6c5c6c, u = fi ? 1 : 3; P.px(4, 2, c); P.px(3, fi ? 1 : 2, c); P.px(5, fi ? 1 : 2, c); P.px(2, u - (fi ? 0 : 1), c); P.px(6, u - (fi ? 0 : 1), c); P.px(1, fi ? 0 : 3, c); P.px(7, fi ? 0 : 3, c); P.px(4, 3, 0xfff8ec); }, false);
+// frimärket i Gästboken: tandad kant och en färg per märke (-1 = tomt)
+export const frimarke = (f = 0) => bild('frim' + f, 24, 30, (P) => { const r = f < 0 ? [0xf6ead4, 0xe8d8b8, 0xd4c09c] : [TEAL, PAL.rod, GULD, PAL.lila, PAL.bla, LOV][f % 6]; P.rect(1, 1, 21, 27, f < 0 ? 0xf0e2c4 : 0xfffaf0);
+  for(let x = 2; x < 22; x += 3){ P.px(x, 1, 0xd8c09a); P.px(x, 27, 0xd8c09a); } for(let y = 2; y < 27; y += 3){ P.px(1, y, 0xd8c09a); P.px(21, y, 0xd8c09a); }
+  P.rect(3, 3, 17, 23, r[2]); P.rect(3, 3, 17, 1, r[1]); P.rect(4, 4, 15, 21, r[0]); }, f >= 0);
 export const mane = () => bild('mane', 24, 24, (P) => { P.ellips(12, 12, 10, 10, 0xb8b0d8); P.ellips(12, 12, 8, 8, 0xf6ead4); P.ellips(11, 11, 7, 7, 0xfff8ec); P.rect(8, 8, 3, 2, 0xe4d4c0); P.rect(14, 12, 2, 2, 0xe4d4c0); P.rect(9, 15, 4, 1, 0xe4d4c0); }, false);
 export const damm = (i = 0) => bild('damm' + i, 12, 12, (P) => { const r = 3 + i; P.ellips(6, 6, r, r, 0xdcc8a8); P.ellips(5, 5, r - 1, r - 1, 0xf6ead4); P.rect(4, 3, 2, 1, 0xfffaf0); }, false);
 

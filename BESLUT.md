@@ -73,3 +73,13 @@
 - «coins» och «diamonds» var engelska på 13 språk. Rättat i texter.mjs.
 - Inga priser, tider eller belöningar ändrade. Mätt ändå: 19 av 20 mål. «Något nytt varje dag i 14 dagar» gav 13 av 14 (slumpen: tre omgångar gav 12, 13 och 14).
   Uppdragen och Gästboken i nästa omgång ger något nytt varje dag.
+
+## 26 dec – 1.1.4, andra omgången (självuppdatering)
+- m2: guidens första rum är gratis på riktigt, en gång. (Förut gick det att få ett nytt gratisrum varje gång guiden visades igen.)
+- a5: städarna går, åker hiss och har vagnen med sig. Fart 60, städtid 2,4 s på plats i stället för 5 s utan att gå.
+- s1: gästerna stannar 12 s + 2,6 s per rum över fem. Bussen och notan är som förut.
+- s2: tre uppdrag om dagen. Varje ger en minuts intäkter, alla tre ger 5 diamanter.
+- s4: Gästboken under Gåva. Sex frimärken per gästsort och 14 kända gäster, en ny varje dag (dagens VIP). En full sida ger 15 diamanter.
+- Mina egna nya siffror ställdes in med mätningen: uppdragen gav först för mycket (allt upplåst dag 20). Priserna på det som redan finns är orörda.
+- Mätt på den slutliga koden: «I BALANS: Hotel Tycoon: Pixel Resort – 20 av 20 mål klaras (mätt 2026-12-26 05:08 UTC)».
+- Provat: 59 skärmar på svenska och tyska (390×844) och på liten telefon (375×667), och hela genomspelningen. Inga fel.

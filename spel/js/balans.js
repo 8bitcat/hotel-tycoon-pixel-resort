@@ -55,3 +55,14 @@ export const hoppPris = (sek) => { const m = sek / 60; return m <= 0 ? 0 : Math.
 
 // Tiden borta: en timme ger BORTA_MIN minuters intäkter, och aldrig mer än dubbla det bästa av de tre senaste passen.
 export const BORTA_MIN = 1.7, BORTA_TAK = 2;
+
+// Gästerna stannar längre när hotellet har fler rum, så att rummen fylls. Bussen styr fortfarande hur många som kommer och notan är densamma.
+export const vistelse = (rum) => 12 + 2.6 * Math.max(0, rum - 5);
+
+// Städarna går till rummet (fart i bildpunkter per sekund) och städar i tid sekunder. Förut 5 s på plats utan att gå.
+export const STAD = { fart: 60, tid: 2.4 };
+
+// Tre uppdrag om dagen: vart och ett ger min minuters intäkter (minst 'minst' mynt per stjärna) och alla tre ger dia diamanter.
+export const UPPDRAG = { min: 1, minst: 40, dia: 5, n: { gaster: (stj) => 15 + 10 * stj, onskan: (stj) => 2 + 2 * stj, stada: () => 5, kop: () => 3 } };
+// En full sida i Gästboken (sex frimärken) ger så här många diamanter.
+export const BOK_DIA = 15;
