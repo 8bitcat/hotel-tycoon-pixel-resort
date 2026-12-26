@@ -1,5 +1,5 @@
 // Spelversionen och adresserna. Släpp en självuppdatering: node tools/slapp.mjs X.Y.Z "…"
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 // AI-ljudet i spel/audio/ är inte godkänt av Carl (23 dec 2026). Med false spelas bara syntljuden, musikvalet i menyn är
 // dolt och app/build.mjs lämnar audio/ utanför appen och självuppdateringen. Sätt true först när Carl har sagt ja.
 export const AI_LJUD = false;
